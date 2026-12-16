@@ -3,7 +3,7 @@
 > **Tech League 2026 — GDGoC IPB University (Cabang Software Development)**  
 > Tema: *"Agentic Era: Human-AI Collaboration in the Digital Economy"*
 
-**LUMA** adalah asisten AI otonom berbasis *tool calling* dan **Human-in-the-Loop (Approval Gate)** yang membantu tim HR UMKM/Startup menyaring ratusan CV, memverifikasi portofolio GitHub/LinkedIn secara otomatis, mencocokkan slot kosong Google Calendar, dan mengirim undangan Google Meet + email resmi hanya setelah disetujui HRD—menggunakan **9router** dan **100% API gratis**.
+**LUMA** adalah asisten AI otonom berbasis *tool calling* dan **Human-in-the-Loop (Approval Gate)** yang membantu tim HR UMKM/Startup menyaring banyak CV (PDF) secara cepat berdasarkan **kriteria teks bebas yang diketik langsung oleh HRD**, memverifikasi portofolio GitHub/LinkedIn secara otomatis, dan mengirim link **Google Meet unik** + **email undangan resmi** hanya setelah HRD mengecek Top 5 dan menentukan tanggal wawancara — menggunakan **9router** dan **100% API gratis**.
 
 - **Live Deployment**: `[Isi URL Vercel/Live App sebelum submit]`
 - **Video Demonstrasi (90 dtk – 3 mnt)**: `[Isi URL YouTube Unlisted / Google Drive]`
@@ -13,11 +13,11 @@
 
 ## Key Features
 
-1. **Alur Otonomi & Rubric Scoring via 9router**: Mengekstrak teks CV (PDF/TXT), menilai kecocokan skill terhadap rubrik lowongan dalam format JSON terstruktur (Pydantic), dengan proteksi *prompt injection* dan auto-fallback saat rate-limit (`429`).
-2. **Verifikasi Portofolio Otomatis (Gratis)**: Mengecek keaslian akun GitHub (jumlah repo asli vs *fork*, bahasa, aktivitas *push*) via GitHub REST API serta validasi tautan LinkedIn/portofolio publik.
-3. **Pencocokan Slot Google Calendar**: Membaca jadwal sibuk pewawancara melalui Google Calendar API (`freebusy.query`) dan menyusun rekomendasi slot wawancara bebas bentrok.
-4. **Human-in-the-Loop (Approval Gate)**: LUMA hanya menyusun usulan Top 5 kandidat (`PENDING_APPROVAL`). Penguncian kalender, pembuatan link **Google Meet**, dan pengiriman email undangan resmi hanya dieksekusi oleh backend setelah HRD mengklik **"Konfirmasi Undangan Wawancara"**.
-5. **1-Click Demo Mode (Data Sintetis)**: Dilengkapi tombol muat contoh CV fiktif agar pengujian (*smoke test*) dapat dilakukan secara instan tanpa data pribadi nyata.
+1. **Akses Langsung Tanpa Login & Kriteria Bebas HRD**: HRD/juri dapat langsung membuka Dashboard tanpa login, mengetik kriteria lowongan secara bebas (skill, pengalaman, syarat khusus), lalu mengunggah banyak CV berbentuk PDF sekaligus (atau memakai tombol **Demo Cepat 15 CV Sintetis**).
+2. **Alur Otonomi & Dynamic Rubric Scoring via 9router**: Mengekstrak teks, email, dan tautan portofolio dari PDF (`PyMuPDF`), mengubah kriteria bebas HRD menjadi rubrik skor dinamis (0–100) dalam format JSON terstruktur (Pydantic), lengkap dengan proteksi *prompt injection* dan auto-fallback saat kena limit (`429`).
+3. **Verifikasi Portofolio Otomatis (Gratis)**: Mengecek keaslian akun GitHub (jumlah repo asli vs *fork*, bahasa utama, aktivitas) via **GitHub REST API** serta validasi tautan **LinkedIn**.
+4. **Human-in-the-Loop (Cek Top 5, Atur Tanggal & Approval Gate)**: LUMA menyajikan 5 kandidat terbaik beserta skor dan ringkasan alasan (`PENDING_APPROVAL`). HRD meninjau detail kandidat, memilih yang lolos, **mengatur sendiri tanggal & jam wawancara** (dengan cek anti-bentrok di database internal), lalu mengklik **"Konfirmasi Undangan Wawancara"**.
+5. **Link Google Meet Unik & Email Resmi Otomatis**: Setelah HRD menekan konfirmasi, backend mengunci jadwal di database (`Supabase`/`SQLite`), membuat link **Google Meet asli & unik** per pelamar lewat **Google Meet REST API** (scope sempit `meetings.space.created`), mengirim email undangan resmi lewat **Brevo Free API**, dan menyimpannya ke **Audit Log**.
 
 ---
 
@@ -25,11 +25,11 @@
 
 | Layer | Teknologi | Keterangan |
 | :--- | :--- | :--- |
-| **Frontend** | Next.js 15, React, Tailwind CSS | Dashboard HRD LUMA, Live Agent Trace, Approval Gate UI |
-| **Backend** | Python 3.11+, FastAPI, Pydantic | REST API, CV Parser (`PyMuPDF`), Approval Executor |
-| **AI & LLM Gateway** | **9router** (OpenAI-compatible) | Multi-provider LLM gratis (Gemini Free / Groq / OpenRouter `:free`) |
-| **External APIs (100% Gratis)** | GitHub REST API, Google Calendar & Meet API, Gmail API / Brevo | Verifikasi portofolio, penjadwalan otomatis, pengiriman undangan |
-| **Database & Deployment** | SQLite / Supabase Free, Vercel, Render | Penyimpanan & hosting gratis |
+| **Frontend** | Next.js, React, Tailwind CSS | Landing Page ringkas, Dashboard HRD tanpa login, Live Agent Trace, Approval Gate & Atur Tanggal UI |
+| **Backend** | Python 3.11+, FastAPI, Pydantic | REST API, CV Parser (`PyMuPDF`), Schedule Lock Service, Approval Executor |
+| **AI & LLM Gateway** | **9router** (OpenAI-compatible) | Multi-provider LLM gratis (Gemini Free / Groq / OpenRouter `:free`) + auto-fallback `429` |
+| **External APIs (100% Gratis)** | GitHub REST API, Google Meet REST API, Brevo Free API | Verifikasi portofolio, generate link Google Meet unik (`POST /v2/spaces`), kirim email resmi (300/hari) |
+| **Database & Deployment** | SQLite (lokal) / Supabase Free, Vercel, Render | Penyimpanan jadwal/audit log & hosting gratis |
 
 ---
 
@@ -38,7 +38,8 @@
 - **Python** `>= 3.11`
 - **Node.js** `>= 20` & `npm`
 - **9router** berjalan lokal (`http://localhost:20128/v1`) atau endpoint OpenAI-compatible gratis
-- Akun **Google Cloud Console** (gratis) dengan Calendar API & Gmail API aktif
+- Akun **Google Cloud Console** (gratis) dengan **Google Meet REST API** aktif (scope: `meetings.space.created`)
+- Akun **Brevo** (gratis, 300 email/hari) untuk API pengiriman email undangan
 
 ---
 
@@ -52,9 +53,12 @@ Salin `.env.example` menjadi `.env` di root/backend lalu isi nilai berikut:
 | `OPENAI_API_KEY` | Ya | API key 9router / provider LLM gratis |
 | `LLM_MODEL` | Ya | Nama model yang dirutekan 9router (mis. `gemini/gemini-2.5-flash-lite`) |
 | `GITHUB_TOKEN` | Opsional | GitHub Personal Access Token gratis (naikkan limit ke 5.000 req/jam) |
-| `GOOGLE_CLIENT_ID` | Ya | OAuth 2.0 Client ID dari Google Cloud Console |
+| `GOOGLE_CLIENT_ID` | Ya | OAuth 2.0 Client ID dari Google Cloud Console (Google Meet REST API) |
 | `GOOGLE_CLIENT_SECRET` | Ya | OAuth 2.0 Client Secret dari Google Cloud Console |
-| `DATABASE_URL` | Ya | Connection string SQLite (`sqlite:///./app.db`) atau Supabase |
+| `GOOGLE_REFRESH_TOKEN` | Ya | Refresh token dari 1x OAuth backend (scope `meetings.space.created`) |
+| `BREVO_API_KEY` | Ya | API Key Brevo Free untuk mengirim email undangan resmi |
+| `BREVO_SENDER_EMAIL` | Ya | Alamat email pengirim terverifikasi di Brevo |
+| `DATABASE_URL` | Ya | Connection string SQLite (`sqlite:///./app.db`) atau Supabase PostgreSQL |
 | `NEXT_PUBLIC_API_URL` | Ya | URL Backend FastAPI untuk Frontend Next.js |
 
 ---
@@ -89,17 +93,18 @@ Buka `http://localhost:3000` di browser.
 
 ## Usage Example
 
-1. Buka Dashboard HRD **LUMA** lalu buat lowongan baru (atau klik **"Muat Contoh CV"** untuk memakai dataset CV sintetis di `backend/sample_cvs/`).
-2. Klik **"Jalankan Agen Rekrutmen"** dan pantau *Live Agent Trace* saat LUMA melakukan parsing CV, *rubric scoring* via 9router, cek GitHub/LinkedIn, dan membaca slot kosong Google Calendar.
-3. Pada halaman **Approval Gate**, tinjau Top 5 kandidat, skor, badge verifikasi, alasan AI, dan usulan jadwal.
-4. Centang kandidat yang lolos lalu klik **"Konfirmasi Undangan Wawancara"** → sistem otomatis membuat link Google Meet, mengunci kalender, dan mengirim email undangan resmi.
+1. Buka Dashboard HRD **LUMA** (langsung masuk tanpa login), ketik **kriteria lowongan** secara bebas, lalu **upload beberapa file CV PDF** (atau klik **"Coba Demo Cepat"** untuk memuat 15 CV sintetis di `backend/sample_cvs/`).
+2. Klik **"Jalankan Agen Rekrutmen"** dan pantau *Live Agent Trace* saat LUMA mengekstrak PDF, membaca kriteria HRD, melakukan *rubric scoring* via 9router, dan memverifikasi portofolio GitHub/LinkedIn.
+3. Pada halaman **Approval Gate (Top 5)**, tinjau skor, ringkasan alasan AI, badge verifikasi, serta detail CV tiap kandidat.
+4. Pilih kandidat yang lolos, **atur tanggal & jam wawancara**, lalu klik **"Konfirmasi Undangan Wawancara"** → sistem otomatis mengunci jadwal di database (anti bentrok), menerbitkan link **Google Meet unik**, mengirim **email undangan resmi** via Brevo, dan mencatatnya di **Audit Log**.
 
 ---
 
-## Demo Credentials
+## Demo Credentials & Data Privacy
 
-- **Akses Aplikasi**: Dapat langsung diakses **tanpa login** (atau menggunakan tombol **1-Click Load Sample CVs** pada halaman utama).
-- **Data Pengujian**: Seluruh CV dan alamat email yang digunakan pada demo adalah **100% data sintetis/fiktif**.
+- **Akses Aplikasi**: Dapat langsung diakses **tanpa login** (dilengkapi tombol **Coba Demo Cepat 15 CV** untuk *smoke test* instan).
+- **Data Pengujian**: Seluruh berkas CV dan alamat email pengujian yang digunakan pada demo adalah **100% data sintetis/fiktif**.
+- **Keamanan OAuth**: Integrasi Google di backend hanya menggunakan scope sempit `meetings.space.created` (hanya membuat ruang Meet baru, tidak mengakses kalender atau kotak masuk pribadi).
 
 ---
 
