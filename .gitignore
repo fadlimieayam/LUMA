@@ -1,0 +1,38 @@
+# Environment & Secrets (WAJIB DIBLOKIR!)
+.env
+.env.local
+.env.*.local
+credentials.json
+token.json
+client_secret*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+
+# Database lokal
+*.db
+*.sqlite
+*.sqlite3
+
+# Node.js / Next.js (Frontend)
+frontend/node_modules/
+node_modules/
+frontend/.next/
+.next/
+out/
+dist/
+build/
+npm-debug.log*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*.log
+*.swp
