@@ -13,10 +13,10 @@
 
 ## Key Features
 
-1. **Akses Langsung Tanpa Login & Kriteria Bebas HRD**: HRD/juri dapat langsung membuka Dashboard tanpa login, mengetik kriteria lowongan secara bebas (skill, pengalaman, syarat khusus), lalu mengunggah banyak CV berbentuk PDF sekaligus (atau memakai tombol **Demo Cepat 15 CV Sintetis**).
+1. **Akses Langsung Tanpa Login, Upload CV Dulu & Kriteria Bebas + Target Top N**: HRD/juri langsung membuka Dashboard tanpa login, **mengunggah banyak CV PDF sekaligus** (atau klik **Demo Cepat 15 CV Sintetis**), lalu mengetik **kriteria lowongan secara bebas** dan menentukan **berapa kandidat yang dibutuhkan (`Top N`)**.
 2. **Alur Otonomi & Dynamic Rubric Scoring via 9router**: Mengekstrak teks, email, dan tautan portofolio dari PDF (`PyMuPDF`), mengubah kriteria bebas HRD menjadi rubrik skor dinamis (0–100) dalam format JSON terstruktur (Pydantic), lengkap dengan proteksi *prompt injection* dan auto-fallback saat kena limit (`429`).
 3. **Verifikasi Portofolio Otomatis (Gratis)**: Mengecek keaslian akun GitHub (jumlah repo asli vs *fork*, bahasa utama, aktivitas) via **GitHub REST API** serta validasi tautan **LinkedIn**.
-4. **Human-in-the-Loop (Cek Top 5, Atur Tanggal & Approval Gate)**: LUMA menyajikan 5 kandidat terbaik beserta skor dan ringkasan alasan (`PENDING_APPROVAL`). HRD meninjau detail kandidat, memilih yang lolos, **mengatur sendiri tanggal & jam wawancara** (dengan cek anti-bentrok di database internal), lalu mengklik **"Konfirmasi Undangan Wawancara"**.
+4. **Human-in-the-Loop (Cek Top N, Atur Tanggal & Approval Gate)**: LUMA menyajikan **N kandidat terbaik** sesuai permintaan HRD beserta skor dan ringkasan alasan (`PENDING_APPROVAL`). HRD meninjau detail kandidat, memilih yang lolos, **mengatur sendiri tanggal & jam wawancara** (dengan cek anti-bentrok di database internal), lalu mengklik **"Konfirmasi Undangan Wawancara"**.
 5. **Link Google Meet Unik & Email Resmi Otomatis**: Setelah HRD menekan konfirmasi, backend mengunci jadwal di database (`Supabase`/`SQLite`), membuat link **Google Meet asli & unik** per pelamar lewat **Google Meet REST API** (scope sempit `meetings.space.created`), mengirim email undangan resmi lewat **Brevo Free API**, dan menyimpannya ke **Audit Log**.
 
 ---
@@ -93,9 +93,9 @@ Buka `http://localhost:3000` di browser.
 
 ## Usage Example
 
-1. Buka Dashboard HRD **LUMA** (langsung masuk tanpa login), ketik **kriteria lowongan** secara bebas, lalu **upload beberapa file CV PDF** (atau klik **"Coba Demo Cepat"** untuk memuat 15 CV sintetis di `backend/sample_cvs/`).
+1. Buka Dashboard HRD **LUMA** (langsung masuk tanpa login), **upload beberapa file CV PDF** dulu (atau klik **"Coba Demo Cepat"** untuk memuat 15 CV sintetis di `backend/sample_cvs/`), lalu ketik **kriteria lowongan secara bebas** dan pilih **jumlah kandidat yang dibutuhkan (`Top N`)**.
 2. Klik **"Jalankan Agen Rekrutmen"** dan pantau *Live Agent Trace* saat LUMA mengekstrak PDF, membaca kriteria HRD, melakukan *rubric scoring* via 9router, dan memverifikasi portofolio GitHub/LinkedIn.
-3. Pada halaman **Approval Gate (Top 5)**, tinjau skor, ringkasan alasan AI, badge verifikasi, serta detail CV tiap kandidat.
+3. Pada halaman **Approval Gate (Top N)**, tinjau skor, ringkasan alasan AI, badge verifikasi, serta detail CV tiap kandidat.
 4. Pilih kandidat yang lolos, **atur tanggal & jam wawancara**, lalu klik **"Konfirmasi Undangan Wawancara"** → sistem otomatis mengunci jadwal di database (anti bentrok), menerbitkan link **Google Meet unik**, mengirim **email undangan resmi** via Brevo, dan mencatatnya di **Audit Log**.
 
 ---
