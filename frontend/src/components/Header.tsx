@@ -1,67 +1,71 @@
 "use client";
 
+import { RefObject } from "react";
 import { DashboardTab } from "@/types/hrd";
 
 interface HeaderProps {
   activeTab: DashboardTab;
+  mobileMenuButtonRef: RefObject<HTMLButtonElement | null>;
   onOpenMobileMenu: () => void;
-  onQuickDemo: () => void;
+  onLoadSyntheticDemo: () => void;
 }
 
-const TAB_TITLES: Record<DashboardTab, { title: string; description: string }> = {
+const TAB_HEADINGS: Record<DashboardTab, { title: string; subtitle: string }> = {
   "jobs-upload": {
-    title: "Lowongan & Upload CV",
-    description: "Tentukan kriteria posisi dan unggah kumpulan CV pelamar (PDF/TXT).",
+    title: "01. Lowongan dan Upload CV",
+    subtitle:
+      "Tetapkan kriteria posisi, jumlah kandidat terbaik yang dicari, dan unggah berkas CV (PDF atau TXT).",
   },
   "agent-trace": {
-    title: "Live Agent Trace",
-    description: "Pantau proses parsing CV, verifikasi profil, dan penilaian rubrik AI.",
+    title: "02. Live Agent Trace",
+    subtitle:
+      "Pantau urutan proses otonomi agen AI (9router) hingga berhenti di status PENDING_APPROVAL.",
   },
   "approval-gate": {
-    title: "Approval Gate — 5 Kandidat Teratas",
-    description: "Tinjau rekomendasi AI dan konfirmasi jadwal wawancara Google Meet.",
+    title: "03. Approval Gate: Kandidat Terbaik",
+    subtitle:
+      "Pilih kandidat lolos atau klik Tolak, lalu atur tanggal dan jam wawancara sebelum undangan dikirim.",
   },
 };
 
 export function Header({
   activeTab,
+  mobileMenuButtonRef,
   onOpenMobileMenu,
-  onQuickDemo,
+  onLoadSyntheticDemo,
 }: HeaderProps) {
-  const current = TAB_TITLES[activeTab];
+  const current = TAB_HEADINGS[activeTab];
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur-md sm:px-6">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onOpenMobileMenu}
-          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 lg:hidden"
-          aria-label="Buka menu"
-        >
-          ☰
-        </button>
-        <div>
-          <h1 className="text-base font-bold text-slate-900 sm:text-lg">
-            {current.title}
-          </h1>
-          <p className="hidden text-xs text-slate-500 sm:block">
-            {current.description}
-          </p>
-        </div>
-      </div>
+    <header className="sticky top-0 z-20 border-b border-[#E6DEC8] bg-white">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            ref={mobileMenuButtonRef}
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Buka menu navigasi"
+            className="inline-flex h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-[#E6DEC8] bg-[#FCF8EE] px-2.5 text-xs font-bold text-[#232C4A] hover:bg-[#F3D69C]/60 lg:hidden"
+          >
+            Menu
+          </button>
 
-      <div className="flex items-center gap-2.5">
-        <span className="hidden items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-200 md:inline-flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-          Data Dummy
-        </span>
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-bold tracking-tight text-[#232C4A] sm:text-xl">
+              {current.title}
+            </h1>
+            <p className="hidden text-xs text-[#4F566F] sm:block">
+              {current.subtitle}
+            </p>
+          </div>
+        </div>
+
         <button
           type="button"
-          onClick={onQuickDemo}
-          className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 sm:text-sm"
+          onClick={onLoadSyntheticDemo}
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-[#C9BFA6] bg-[#FCF8EE] px-4 py-2 text-xs font-semibold text-[#232C4A] transition-colors hover:bg-[#F3D69C]/70 active:bg-[#E6C17B] sm:text-sm"
         >
-          ⚡ Coba Demo Cepat (Data Sintetis)
+          Muat Data Sintetis (Demo)
         </button>
       </div>
     </header>

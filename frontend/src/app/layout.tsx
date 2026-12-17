@@ -1,30 +1,57 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  Caveat,
+  IBM_Plex_Mono,
+  Nunito_Sans,
+} from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const bricolageGrotesque = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const nunitoSans = Nunito_Sans({
+  variable: "--font-nunito-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-ibm-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "LUMA — Dashboard HRD AI",
+  title: "LUMA: Ruang Kerja Rekrutmen HRD UMKM",
   description:
-    "Asisten Rekrutmen AI Human-in-the-Loop untuk screening CV, verifikasi profil, dan penjadwalan wawancara otomatis.",
+    "Asisten rekrutmen HRD untuk UMKM: unggah CV, evaluasi rubrik oleh agen AI, verifikasi GitHub dan LinkedIn, serta persetujuan jadwal wawancara Google Meet.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${bricolageGrotesque.variable} ${nunitoSans.variable} ${caveat.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-slate-50 font-sans text-slate-900">
+      <body className="min-h-full bg-[#FCF8EE] font-sans text-[#232C4A] selection:bg-[#F3D69C] selection:text-[#232C4A]">
         {children}
       </body>
     </html>

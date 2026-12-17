@@ -1,18 +1,87 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --luma-honey: #f3d69c;
+  --luma-wave: #e6c17b;
+  --luma-ivory: #fcf8ee;
+  --luma-paper: #ffffff;
+  --luma-border: #e6dec8;
+  --luma-border-strong: #c9bfa6;
+  --luma-navy: #232c4a;
+  --luma-suit: #33395b;
+  --luma-navy-tint: #eceef6;
+  --luma-slate: #4f566f;
+  --luma-ochre: #ae7003;
+  --luma-ochre-ink: #8c5800;
+  --luma-gold: #e9aa03;
+  --luma-gold-tint: #fdf3d8;
+  --luma-error: #a62626;
+  --luma-error-tint: #fdf2f2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--luma-ivory);
+  --color-foreground: var(--luma-navy);
+  --font-heading: var(--font-bricolage);
+  --font-sans: var(--font-nunito-sans);
+  --font-hand: var(--font-caveat);
+  --font-mono: var(--font-ibm-plex-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--luma-ivory);
+  color: var(--luma-navy);
+}
+
+/* R-39: Base interaction affordances & consistent editorial heading typography */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-bricolage), var(--font-nunito-sans), sans-serif;
+  }
+
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="date"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* R-32: High-contrast visible keyboard focus ring */
+  :focus-visible {
+    outline: 2px solid var(--luma-navy);
+    outline-offset: 2px;
+  }
 }
