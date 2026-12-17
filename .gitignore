@@ -21,6 +21,10 @@ env/
 *.sqlite
 *.sqlite3
 
+# File upload CV sementara
+backend/uploads/
+uploads/
+
 # Node.js / Next.js (Frontend)
 frontend/node_modules/
 node_modules/
