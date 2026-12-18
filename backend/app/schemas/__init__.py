@@ -1,3 +1,13 @@
+from app.schemas.approval import (
+    ApprovalCandidateSlot,
+    ApprovalConfirmItemResult,
+    ApprovalConfirmRequest,
+    ApprovalConfirmResponse,
+    ApprovalRejectItemResult,
+    ApprovalRejectRequest,
+    ApprovalRejectResponse,
+    ApprovalScheduleResult,
+)
 from app.schemas.candidate import CandidateEvaluation
 from app.schemas.job import JobCreate, JobResponse
 from app.schemas.upload import (
@@ -9,6 +19,14 @@ from app.schemas.upload import (
 )
 
 __all__ = [
+    "ApprovalCandidateSlot",
+    "ApprovalConfirmItemResult",
+    "ApprovalConfirmRequest",
+    "ApprovalConfirmResponse",
+    "ApprovalRejectItemResult",
+    "ApprovalRejectRequest",
+    "ApprovalRejectResponse",
+    "ApprovalScheduleResult",
     "CandidateEvaluation",
     "JobCreate",
     "JobResponse",
