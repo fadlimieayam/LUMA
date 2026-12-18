@@ -10,16 +10,12 @@ interface HeaderProps {
   onLoadSyntheticDemo: () => void;
 }
 
-const TAB_HEADINGS: Record<DashboardTab, { title: string; subtitle: string }> = {
+const TAB_HEADINGS: Record<DashboardTab, { title: string; subtitle?: string }> = {
   "jobs-upload": {
     title: "01. Lowongan dan Upload CV",
-    subtitle:
-      "Tetapkan kriteria posisi, jumlah kandidat terbaik yang dicari, dan unggah berkas CV (PDF atau TXT).",
   },
   "agent-trace": {
     title: "02. Live Agent Trace",
-    subtitle:
-      "Pantau urutan proses otonomi agen AI (9router) hingga berhenti di status PENDING_APPROVAL.",
   },
   "approval-gate": {
     title: "03. Approval Gate: Kandidat Terbaik",
@@ -54,9 +50,11 @@ export function Header({
             <h1 className="truncate text-lg font-bold tracking-tight text-[#232C4A] sm:text-xl">
               {current.title}
             </h1>
-            <p className="hidden text-xs text-[#4F566F] sm:block">
-              {current.subtitle}
-            </p>
+            {current.subtitle && (
+              <p className="hidden text-xs text-[#4F566F] sm:block">
+                {current.subtitle}
+              </p>
+            )}
           </div>
         </div>
 

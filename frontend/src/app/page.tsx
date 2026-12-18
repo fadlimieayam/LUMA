@@ -5,39 +5,36 @@ export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#FCF8EE] text-[#232C4A]">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-[#DFBE7B]/90 bg-[#F3D69C]/95">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 border-b border-[#DFBE7B]/90 bg-[#F8DCA6]/95 backdrop-blur-xs">
+        <div className="mx-auto flex min-h-[64px] w-full max-w-[1560px] items-center justify-between gap-2 px-5 py-2.5 sm:min-h-[72px] sm:px-8 sm:py-3 lg:px-12 xl:px-16">
           <Link
             href="/"
-            className="flex items-baseline gap-2.5 rounded-md py-1 text-[#232C4A]"
+            className="flex shrink-0 items-baseline rounded-md py-1 text-[#232C4A]"
           >
             <span className="font-heading text-2xl font-extrabold tracking-tight">
               LUMA
-            </span>
-            <span className="hidden text-xs font-medium text-[#4F566F] sm:inline">
-              Ruang Kerja HRD UMKM
             </span>
           </Link>
 
           <nav
             aria-label="Navigasi utama halaman depan"
-            className="flex flex-wrap items-center gap-2 sm:gap-6"
+            className="flex items-center gap-1.5 sm:gap-5"
           >
             <a
               href="#alur-kerja"
-              className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-[#232C4A] transition-colors hover:bg-[#E6C17B]/55"
+              className="inline-flex min-h-[40px] items-center rounded-lg px-2.5 text-sm font-medium text-[#232C4A] transition-colors hover:bg-[#E6C17B]/55 sm:min-h-[44px]"
             >
               Alur Kerja
             </a>
             <a
               href="#kontrol-hitl"
-              className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-[#232C4A] transition-colors hover:bg-[#E6C17B]/55"
+              className="hidden min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-[#232C4A] transition-colors hover:bg-[#E6C17B]/55 sm:inline-flex"
             >
               Kontrol HITL
             </a>
             <Link
               href="/dashboard"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#232C4A] px-4.5 py-2.5 text-sm font-semibold text-white shadow-[0_2px_10px_rgba(35,44,74,0.16)] transition-all hover:-translate-y-0.5 hover:bg-[#33395B] active:translate-y-0 active:bg-[#192038]"
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-lg bg-[#232C4A] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_2px_10px_rgba(35,44,74,0.16)] transition-all hover:-translate-y-0.5 hover:bg-[#33395B] active:translate-y-0 active:bg-[#192038] sm:min-h-[44px] sm:px-5 sm:py-2.5"
             >
               Buka Dashboard
             </Link>
@@ -46,48 +43,23 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section: Warm cream-honey canvas seamlessly hosting the custom interview animation */}
+        {/* Hero Section: Full-viewport adaptive warm cream-honey hero with crisp SVG waves & seamless looping stage */}
         <section
           aria-labelledby="hero-heading"
-          className="relative overflow-hidden border-b border-[#DFBE7B] bg-[#F3D69C]"
+          className="relative flex min-h-[calc(100svh-64px)] items-center overflow-hidden border-b border-[#DFBE7B] bg-[#F8DCA6] sm:min-h-[calc(100svh-72px)]"
         >
-          {/* Subtle organic curved sketch stroke echoing the illustration's background curves */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 420 180"
-            fill="none"
-            className="pointer-events-none absolute -top-6 -left-8 hidden h-40 w-80 text-[#232C4A]/15 lg:block"
-          >
-            <path
-              d="M12 148 C 95 92, 188 122, 272 58 C 318 23, 366 18, 408 32"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeDasharray="5 7"
-            />
-          </svg>
+          {/* Full-bleed desktop looping background animation (hidden on mobile) */}
+          <LandingHeroVideo />
 
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:relative lg:flex lg:min-h-[620px] lg:items-center lg:px-8 lg:py-20">
-            {/* Desktop Full-Bleed Animated Video Layer */}
-            <div className="hidden lg:pointer-events-auto lg:absolute lg:inset-y-0 lg:right-0 lg:left-0 lg:flex lg:items-center lg:justify-end">
-              <div className="relative h-full w-full max-w-[1040px]">
-                <LandingHeroVideo />
-                {/* Readability safeguard gradient on the left edge only (R-01: keeps contrast >= 9:1 at 1024px-1280px) */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-[#F3D69C] via-[#F3D69C]/92 to-transparent"
-                />
-              </div>
-            </div>
-
+          <div className="relative z-10 mx-auto grid w-full max-w-[1560px] grid-cols-1 items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12 lg:py-12 xl:px-16">
             {/* Hero Editorial Copy Column */}
-            <div className="relative z-10 max-w-[590px]">
+            <div className="lg:col-span-7 xl:col-span-6">
               <h1
                 id="hero-heading"
-                className="font-heading text-4xl leading-[1.12] font-extrabold tracking-[-0.025em] text-[#232C4A] sm:text-5xl lg:text-[54px] lg:leading-[1.1]"
+                className="font-heading text-[clamp(28px,7.2vw,44px)] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#232C4A] lg:text-[clamp(38px,3.4vw,58px)] lg:leading-[1.1]"
               >
                 <span className="block">Rekrutmen UMKM</span>
-                <span className="font-hand relative mt-0.5 inline-block text-5xl leading-[1.04] font-bold tracking-normal text-[#8C5800] sm:text-6xl lg:text-[68px]">
+                <span className="font-hand relative mt-1 inline-block text-[clamp(42px,10.8vw,62px)] leading-[1.04] font-bold tracking-normal text-[#8C5800] lg:text-[clamp(52px,4.6vw,78px)]">
                   <span>Cepat dan Terkontrol</span>
                   {/* Organic hand-drawn pencil/marker underline following the text naturally */}
                   <svg
@@ -95,7 +67,7 @@ export default function LandingPage() {
                     viewBox="0 0 380 22"
                     fill="none"
                     preserveAspectRatio="none"
-                    className="pointer-events-none absolute -bottom-2 left-0 h-4 w-full"
+                    className="pointer-events-none absolute -bottom-2 left-0 h-3.5 w-full sm:h-4"
                   >
                     <path
                       d="M3 13.5 C 72 6.5, 165 16.5, 256 9.5 C 308 5.5, 348 8.5, 377 11.5"
@@ -115,36 +87,53 @@ export default function LandingPage() {
                 <span className="mt-2.5 block">Dengan Persetujuan HRD</span>
               </h1>
 
-              <p className="mt-6 max-w-lg text-base leading-[1.68] font-normal text-[#33395B] sm:text-[17px]">
-                Unggah kumpulan CV pelamar, biarkan agen AI menyaring sesuai
-                kriteria rubrik Anda, lalu pilih kandidat dan jadwalkan
-                wawancara Google Meet dari satu ruang kerja.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-7 flex flex-wrap items-center gap-3.5 sm:mt-9">
                 <Link
                   href="/dashboard"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#232C4A] px-6 py-3 text-sm font-bold text-white shadow-[0_6px_18px_rgba(35,44,74,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#33395B] active:translate-y-0 active:bg-[#192038]"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#232C4A] px-6 py-3 text-sm font-bold text-white shadow-[0_6px_18px_rgba(35,44,74,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#33395B] active:translate-y-0 active:bg-[#192038] xl:min-h-[52px] xl:px-7 xl:text-base"
                 >
                   Buka Dashboard HRD
                 </Link>
                 <a
                   href="#alur-kerja"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg border-[1.5px] border-[#232C4A] bg-[#F3D69C]/75 px-5 py-3 text-sm font-semibold text-[#232C4A] transition-colors hover:bg-[#E6C17B]"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg border-[1.5px] border-[#232C4A] bg-[#F3D69C]/80 px-5 py-3 text-sm font-semibold text-[#232C4A] transition-colors hover:bg-[#E6C17B] xl:min-h-[52px] xl:px-6 xl:text-base"
                 >
                   Lihat Alur Kerja
                 </a>
               </div>
 
-              <p className="mt-5 text-xs font-medium text-[#4F566F]">
+              <p className="mt-5 max-w-xl text-xs leading-relaxed font-medium text-[#4F566F] sm:mt-6 sm:text-sm">
                 Tanpa login. Unggah CV, jalankan agen AI, dan tinjau seluruh
                 keputusan sebelum undangan wawancara dikirim.
               </p>
-            </div>
 
-            {/* Mobile / Tablet Video Container */}
-            <div className="mt-9 lg:hidden">
-              <LandingHeroVideo />
+              {/* Compact 3-stage anchor strip grounding the hero across all viewports */}
+              <div className="mt-7 grid max-w-xl grid-cols-3 gap-3 border-t border-[#DFBE7B] pt-5 sm:mt-8 sm:gap-5 sm:pt-6">
+                <div>
+                  <p className="font-mono text-[11px] font-bold text-[#8C5800] xl:text-xs">
+                    01
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold text-[#232C4A] sm:text-sm xl:text-base">
+                    Upload PDF / TXT
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-[11px] font-bold text-[#8C5800] xl:text-xs">
+                    02
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold text-[#232C4A] sm:text-sm xl:text-base">
+                    Skoring AI 0-100
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-[11px] font-bold text-[#8C5800] xl:text-xs">
+                    03
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold text-[#232C4A] sm:text-sm xl:text-base">
+                    Approval HRD
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -153,7 +142,7 @@ export default function LandingPage() {
         <section
           id="alur-kerja"
           aria-labelledby="workflow-heading"
-          className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
+          className="relative mx-auto w-full max-w-[1560px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20 xl:px-16"
         >
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -180,11 +169,6 @@ export default function LandingPage() {
                   </svg>
                 </span>
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#4F566F] sm:text-base">
-                Seluruh proses screening hingga penjadwalan berjalan transparan:
-                agen AI menangani pekerjaan repetitif, sementara keputusan akhir
-                tetap berada di tangan HRD.
-              </p>
             </div>
 
             {/* Subtle organic dotted flow note on desktop */}
@@ -210,7 +194,7 @@ export default function LandingPage() {
           </div>
 
           {/* Row 1: Stage 01 & Stage 02 with subtle hand-drawn connector on desktop */}
-          <div className="relative mt-11 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+          <div className="relative mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
             <article className="flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-white p-6 shadow-[0_4px_20px_rgba(35,44,74,0.04)] transition-colors hover:border-[#C9BFA6] sm:p-8">
               <div>
                 <p className="font-mono text-xs font-semibold text-[#8C5800]">
@@ -342,7 +326,7 @@ export default function LandingPage() {
 
       {/* Compact Real Footer */}
       <footer className="border-t border-[#33395B] bg-[#232C4A] text-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-4 py-7 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[1560px] flex-col items-start justify-between gap-3 px-5 py-7 sm:flex-row sm:items-center sm:px-8 lg:px-12 xl:px-16">
           <div className="flex items-baseline gap-3">
             <span className="font-heading text-lg font-extrabold tracking-tight">
               LUMA

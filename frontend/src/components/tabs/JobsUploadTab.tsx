@@ -153,26 +153,25 @@ export function JobsUploadTab({
       {/* Left 7 cols: Kriteria Lowongan & Jumlah Kandidat */}
       <section
         aria-labelledby="job-form-heading"
-        className="rounded-[10px] border border-[#E6DEC8] bg-white p-5 sm:p-6 xl:col-span-7"
+        className="flex flex-col rounded-[10px] border border-[#E6DEC8] bg-white p-5 sm:p-6 xl:col-span-7"
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2
-              id="job-form-heading"
-              className="text-base font-bold text-[#232C4A]"
-            >
-              Kriteria Lowongan dan Jumlah Kandidat
-            </h2>
-            <p className="mt-0.5 text-xs text-[#4F566F]">
-              Menentukan bobot evaluasi rubrik agen AI.
-            </p>
-          </div>
+          <h2
+            id="job-form-heading"
+            className="text-base font-bold text-[#232C4A]"
+          >
+            Kriteria Lowongan dan Jumlah Kandidat
+          </h2>
           <code className="rounded bg-[#ECEEF6] px-2 py-1 font-mono text-[11px] font-medium text-[#232C4A]">
             POST /api/jobs
           </code>
         </div>
 
-        <form onSubmit={handleFormSubmit} noValidate className="space-y-4">
+        <form
+          onSubmit={handleFormSubmit}
+          noValidate
+          className="flex flex-1 flex-col space-y-4"
+        >
           {formError && (
             <div
               role="alert"
@@ -297,7 +296,7 @@ export function JobsUploadTab({
             )}
           </div>
 
-          <div>
+          <div className="flex flex-1 flex-col">
             <label
               htmlFor="job-description"
               className="mb-1.5 block text-xs font-semibold text-[#232C4A]"
@@ -313,14 +312,14 @@ export function JobsUploadTab({
                 setSavedNotice(null);
               }}
               placeholder="Tuliskan prioritas penilaian: misal bobot portofolio GitHub, pengalaman proyek nyata, atau kesiapan kerja tim."
-              className="w-full rounded-md border border-[#C9BFA6] bg-white px-3.5 py-2.5 text-sm text-[#232C4A] placeholder:text-[#4F566F]/80 focus:border-[#232C4A]"
+              className="min-h-[96px] w-full flex-1 resize-y rounded-md border border-[#C9BFA6] bg-white px-3.5 py-2.5 text-sm text-[#232C4A] placeholder:text-[#4F566F]/80 focus:border-[#232C4A]"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="submit"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#232C4A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#33395B] active:bg-[#192038]"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-md bg-[#232C4A] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#33395B] active:bg-[#192038]"
             >
               Simpan Kriteria Lowongan
             </button>

@@ -83,7 +83,7 @@ export default function DashboardPage() {
       setBackendOk(`Backend FastAPI merespons aktif di ${apiBase}/health.`);
     } catch {
       setBackendError(
-        `Tidak dapat terhubung ke server FastAPI (${apiBase}/health). Mode prototipe lokal tetap dapat digunakan sepenuhnya tanpa menghilangkan berkas CV yang sudah dipilih.`
+        `Backend FastAPI (${apiBase}/health) belum aktif. Mode prototipe lokal tetap berjalan.`
       );
     } finally {
       window.clearTimeout(timeout);

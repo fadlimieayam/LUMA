@@ -92,11 +92,6 @@ export function AgentTraceTab({
               Agen berhenti sebelum mengirim email atau membuat acara Google
               Calendar.
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#33395B] sm:text-sm">
-              Tinjau {targetCandidateCount} kandidat terbaik, tolak kandidat
-              yang tidak sesuai, dan atur tanggal serta jam wawancara di tab
-              Approval Gate.
-            </p>
           </div>
 
           <button
@@ -115,17 +110,12 @@ export function AgentTraceTab({
         className="rounded-[10px] border border-[#E6DEC8] bg-white p-5 sm:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DEC8] pb-4">
-          <div>
-            <h2
-              id="trace-rail-heading"
-              className="text-base font-bold text-[#232C4A]"
-            >
-              Urutan Proses Otonomi Agen AI (9router)
-            </h2>
-            <p className="mt-0.5 text-xs text-[#4F566F]">
-              Rekaman alat yang dipanggil agen selama evaluasi CV berlangsung.
-            </p>
-          </div>
+          <h2
+            id="trace-rail-heading"
+            className="text-base font-bold text-[#232C4A]"
+          >
+            Urutan Proses Otonomi Agen AI (9router)
+          </h2>
           <code className="rounded bg-[#ECEEF6] px-2 py-1 font-mono text-[11px] font-medium text-[#232C4A]">
             POST /api/agent/run/&#123;job_id&#125;
           </code>
