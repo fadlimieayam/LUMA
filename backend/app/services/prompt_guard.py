@@ -1,7 +1,6 @@
 
-import re
-import unicodedata
 
+import unicodedata
 
 MAX_CV_LENGTH = 30000
 
