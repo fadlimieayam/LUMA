@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import Base, engine
-from app.routers import agent, candidates, demo, jobs, schedules
+from app.routers import agent, candidates, demo, evaluation, jobs, schedules
 
 # Buat tabel database otomatis saat server start
 Base.metadata.create_all(bind=engine)
@@ -24,6 +24,7 @@ app.include_router(candidates.router)
 app.include_router(schedules.router)
 app.include_router(agent.router)
 app.include_router(demo.router)
+app.include_router(evaluation.router)
 
 
 @app.get("/health")
