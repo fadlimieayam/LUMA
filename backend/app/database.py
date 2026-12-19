@@ -9,12 +9,14 @@ load_dotenv(dotenv_path=ENV_PATH)
 
 
 def normalize_database_url(raw_url: str) -> str:
-    """Normalisasi URL database agar kompatibel dengan SQLAlchemy 2.0 (Supabase/Render)."""
+    """Normalisasi URL database agar kompatibel dengan SQLAlchemy 2.x + psycopg2 (Supabase/Render)."""
     url = (raw_url or "").strip()
     if not url:
         return "sqlite:///./app.db"
     if url.startswith("postgres://"):
-        return url.replace("postgres://", "postgresql://", 1)
+        return url.replace("postgres://", "postgresql+psycopg2://", 1)
+    if url.startswith("postgresql://"):
+        return url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
 
 
