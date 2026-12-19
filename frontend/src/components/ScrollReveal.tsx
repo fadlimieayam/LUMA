@@ -15,7 +15,7 @@ export function ScrollReveal({
   className = "",
   delayMs = 0,
   variant = "fade-up",
-  threshold = 0.14,
+  threshold = 0.2,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -36,14 +36,15 @@ export function ScrollReveal({
           if (entry.isIntersecting && entry.intersectionRatio >= threshold) {
             setVisible(true);
           } else if (!entry.isIntersecting) {
-            // Reset only once fully outside the viewport so it replays cleanly without edge flicker
             setVisible(false);
           }
         }
       },
       {
         threshold: [0, threshold],
-        rootMargin: "0px 0px -32px 0px",
+        // Wait until the element rises clearly into view (~10% inside bottom edge)
+        // so the user watches the entire sketch + glide animation play out
+        rootMargin: "0px 0px -10% 0px",
       }
     );
 

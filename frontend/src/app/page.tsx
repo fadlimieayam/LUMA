@@ -177,8 +177,13 @@ export default function LandingPage() {
             className="relative mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8"
           >
             <article
-              style={{ "--child-delay": "60ms" } as CSSProperties}
-              className="luma-reveal-child flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-white p-6 shadow-[0_4px_20px_rgba(35,44,74,0.04)] transition-colors hover:border-[#C9BFA6] sm:p-8"
+              style={
+                {
+                  "--child-delay": "80ms",
+                  "--child-x": "-26px",
+                } as CSSProperties
+              }
+              className="luma-reveal-child flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-white p-6 shadow-[0_4px_20px_rgba(35,44,74,0.04)] hover:border-[#C9BFA6] sm:p-8"
             >
               <div>
                 <p className="font-mono text-xs font-semibold text-[#8C5800]">
@@ -205,7 +210,7 @@ export default function LandingPage() {
               aria-hidden="true"
               viewBox="0 0 44 24"
               fill="none"
-              style={{ "--sketch-delay": "280ms" } as CSSProperties}
+              style={{ "--sketch-delay": "420ms" } as CSSProperties}
               className="luma-sketch-clip pointer-events-none absolute top-1/2 left-1/2 z-10 hidden h-6 w-11 -translate-x-1/2 -translate-y-1/2 text-[#232C4A]/45 lg:block"
             >
               <path
@@ -225,8 +230,13 @@ export default function LandingPage() {
             </svg>
 
             <article
-              style={{ "--child-delay": "220ms" } as CSSProperties}
-              className="luma-reveal-child flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-white p-6 shadow-[0_4px_20px_rgba(35,44,74,0.04)] transition-colors hover:border-[#C9BFA6] sm:p-8"
+              style={
+                {
+                  "--child-delay": "300ms",
+                  "--child-x": "26px",
+                } as CSSProperties
+              }
+              className="luma-reveal-child flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-white p-6 shadow-[0_4px_20px_rgba(35,44,74,0.04)] hover:border-[#C9BFA6] sm:p-8"
             >
               <div>
                 <p className="font-mono text-xs font-semibold text-[#8C5800]">

@@ -124,53 +124,65 @@ body {
 
 [data-reveal="fade-up"] {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
+  transform: translate3d(0, 44px, 0);
   transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    opacity 220ms ease,
+    transform 220ms ease;
 }
 
 [data-reveal="fade-up"][data-visible="true"] {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  transition:
+    opacity 780ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 780ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
 [data-reveal="hitl-focus"] {
   opacity: 0;
-  transform: translate3d(0, 26px, 0) scale(0.986);
+  transform: translate3d(0, 54px, 0) scale(0.95);
   transition:
-    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    opacity 220ms ease,
+    transform 220ms ease;
 }
 
 [data-reveal="hitl-focus"][data-visible="true"] {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 840ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 840ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
-/* Staggered child items inside a ScrollReveal group */
+/* Staggered cards inside a ScrollReveal group (subtle lateral + vertical glide) */
 .luma-reveal-child {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(var(--child-x, 0px), 46px, 0) scale(0.965);
   transition:
-    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--child-delay, 0ms),
-    transform 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--child-delay, 0ms);
+    opacity 220ms ease,
+    transform 220ms ease,
+    border-color 200ms ease;
 }
 
 [data-visible="true"] .luma-reveal-child {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--child-delay, 0ms),
+    transform 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--child-delay, 0ms),
+    border-color 200ms ease;
 }
 
 /* Solid hand-drawn SVG marker stroke drawing left-to-right on reveal */
 .luma-sketch-stroke {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 720ms cubic-bezier(0.22, 1, 0.36, 1) 240ms;
+  stroke-dasharray: 1.05;
+  stroke-dashoffset: 1.05;
+  transition: stroke-dashoffset 180ms ease;
 }
 
 [data-visible="true"] .luma-sketch-stroke {
   stroke-dashoffset: 0;
+  transition: stroke-dashoffset 920ms cubic-bezier(0.22, 1, 0.36, 1) 320ms;
 }
 
 /* Dotted hand-drawn SVG connectors drawing left-to-right while preserving dot dashes */
@@ -178,39 +190,48 @@ body {
   clip-path: inset(0 100% 0 0);
   opacity: 0;
   transition:
-    clip-path 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--sketch-delay, 280ms),
-    opacity 280ms ease var(--sketch-delay, 280ms);
+    clip-path 180ms ease,
+    opacity 180ms ease;
 }
 
 [data-visible="true"] .luma-sketch-clip {
   clip-path: inset(0 0 0 0);
   opacity: 1;
+  transition:
+    clip-path 780ms cubic-bezier(0.22, 1, 0.36, 1) var(--sketch-delay, 380ms),
+    opacity 320ms ease var(--sketch-delay, 380ms);
 }
 
 /* Handwritten Caveat editorial notes appearing like fresh pencil annotations */
 .luma-sketch-note {
   opacity: 0;
-  transform: translate3d(-10px, 8px, 0) rotate(-1.5deg);
+  transform: translate3d(-24px, 14px, 0) rotate(-3deg);
   transition:
-    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1) 240ms,
-    transform 580ms cubic-bezier(0.22, 1, 0.36, 1) 240ms;
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 [data-visible="true"] .luma-sketch-note {
   opacity: 1;
   transform: translate3d(0, 0, 0) rotate(0deg);
+  transition:
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1) 340ms,
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1) 340ms;
 }
 
 /* Directional pointer nudge for Stage 03 HITL annotation */
 .luma-sketch-nudge {
   opacity: 0;
-  transform: translate3d(14px, 0, 0);
+  transform: translate3d(32px, 0, 0);
   transition:
-    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1) 340ms,
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 340ms;
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 [data-visible="true"] .luma-sketch-nudge {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) 460ms,
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1) 460ms;
 }
