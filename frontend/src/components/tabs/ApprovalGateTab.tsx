@@ -67,8 +67,9 @@ export function ApprovalGateTab({
           Belum ada kandidat yang siap ditinjau
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4F566F]">
-          Jalankan agen AI terlebih dahulu pada Tab 01 untuk mendapatkan daftar
-          kandidat terbaik beserta alasan penilaian rubrik dan jadwal wawancara.
+          Jalankan agen AI terlebih dahulu pada tab Lowongan dan Upload CV untuk
+          mendapatkan daftar kandidat terbaik beserta alasan penilaian rubrik
+          dan jadwal wawancara.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <button

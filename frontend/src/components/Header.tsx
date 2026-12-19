@@ -2,6 +2,7 @@
 
 import { RefObject } from "react";
 import { DashboardTab } from "@/types/hrd";
+import { HamburgerMenuIcon, TabIcon } from "@/components/TabIcons";
 
 interface HeaderProps {
   activeTab: DashboardTab;
@@ -12,13 +13,13 @@ interface HeaderProps {
 
 const TAB_HEADINGS: Record<DashboardTab, { title: string; subtitle?: string }> = {
   "jobs-upload": {
-    title: "01. Lowongan dan Upload CV",
+    title: "Lowongan dan Upload CV",
   },
   "agent-trace": {
-    title: "02. Live Agent Trace",
+    title: "Live Agent Trace",
   },
   "approval-gate": {
-    title: "03. Approval Gate: Kandidat Terbaik",
+    title: "Approval Gate",
     subtitle:
       "Pilih kandidat lolos atau klik Tolak, lalu atur tanggal dan jam wawancara sebelum undangan dikirim.",
   },
@@ -41,14 +42,18 @@ export function Header({
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Buka menu navigasi"
-            className="inline-flex h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-[#E6DEC8] bg-[#FCF8EE] px-2.5 text-xs font-bold text-[#232C4A] hover:bg-[#F3D69C]/60 lg:hidden"
+            className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-lg border border-[#DFBE7B] bg-[#FDF3D8]/75 text-[#232C4A] transition-colors hover:border-[#AE7003] hover:bg-[#F3D69C]/75 active:bg-[#E6C17B] lg:hidden"
           >
-            Menu
+            <HamburgerMenuIcon className="h-5 w-5" />
           </button>
 
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold tracking-tight text-[#232C4A] sm:text-xl">
-              {current.title}
+            <h1 className="flex items-center gap-2 truncate text-lg font-bold tracking-tight text-[#232C4A] sm:text-xl">
+              <TabIcon
+                tab={activeTab}
+                className="h-5 w-5 shrink-0 text-[#8C5800]"
+              />
+              <span className="truncate">{current.title}</span>
             </h1>
             {current.subtitle && (
               <p className="hidden text-xs text-[#4F566F] sm:block">

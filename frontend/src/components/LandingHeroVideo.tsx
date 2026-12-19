@@ -4,12 +4,15 @@ import { CSSProperties, useEffect, useRef } from "react";
 
 const VIDEO_SRC = "/media/hero-interview.mp4?v=3";
 
-const STAGE_MASK_STYLE: CSSProperties = {
+// Soft alpha-mask around the right-bottom video region:
+// - Keeps 100% of the authentic desk & chair cast shadows intact from the video itself (zero double shadow).
+// - Keeps the entire left/top canvas crisp vector SVG with exact RGB color parity (no CSS filter shift).
+const VIDEO_MASK_STYLE: CSSProperties = {
   maskImage:
-    "linear-gradient(to right, transparent 0%, black 28%, black 100%), linear-gradient(to bottom, transparent 0%, black 22%, black 100%)",
+    "linear-gradient(to right, transparent 0%, transparent 26%, black 48%, black 100%), linear-gradient(to bottom, transparent 0%, transparent 20%, black 32%, black 100%)",
   maskComposite: "intersect",
   WebkitMaskImage:
-    "linear-gradient(to right, transparent 0%, black 28%, black 100%), linear-gradient(to bottom, transparent 0%, black 22%, black 100%)",
+    "linear-gradient(to right, transparent 0%, transparent 26%, black 48%, black 100%), linear-gradient(to bottom, transparent 0%, transparent 20%, black 32%, black 100%)",
   WebkitMaskComposite: "source-in",
 };
 
@@ -42,56 +45,66 @@ export function LandingHeroVideo() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#F8DCA6]"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#F7DBA4]"
     >
-      {/* Layer 1: 100% razor-sharp static SVG vector waves matching exact Higgsfield palette across all viewports */}
+      {/* Top-left organic honey wave: always anchored cleanly to top-left corner at any screen width */}
       <svg
-        viewBox="0 0 1920 1008"
+        viewBox="0 0 560 360"
         fill="none"
-        preserveAspectRatio="xMidYMid slice"
-        className="h-full w-full"
+        className="absolute top-0 left-0 h-[34%] w-auto max-w-[55vw]"
       >
-        <rect width="1920" height="1008" fill="#F8DCA6" />
-
-        {/* Upper-left warm honey curve */}
         <path
-          d="M0 0 H520 C420 118, 250 165, 130 232 C62 270, 22 308, 0 342 Z"
+          d="M0 0 H540 C435 122, 255 170, 132 238 C64 276, 22 314, 0 348 Z"
           fill="#F1CD85"
-        />
-
-        {/* Lower sweeping golden-cream wave matching the floor horizon */}
-        <path
-          d="M0 680 C240 645, 440 760, 760 755 C1060 750, 1340 695, 1640 635 C1775 608, 1860 596, 1920 592 V1008 H0 Z"
-          fill="#EDC981"
-        />
-
-        {/* Subtle warm floor depth curve along the bottom edge */}
-        <path
-          d="M0 1008 L540 1008 C885 908, 1235 812, 1590 718 C1730 680, 1840 662, 1920 656 V1008 Z"
-          fill="#E6BE75"
-          fillOpacity="0.6"
         />
       </svg>
 
-      {/* Layer 2 (Desktop only): Native-scale Higgsfield 5.0s seamless looping video flush right-bottom */}
-      <div className="hidden lg:block">
-        <div
-          style={STAGE_MASK_STYLE}
-          className="absolute right-0 bottom-0 h-[520px] w-[520px] overflow-hidden xl:h-[600px] xl:w-[620px] 2xl:h-[720px] 2xl:w-[760px]"
+      {/* Mobile-only bottom vector wave (video hidden on mobile) */}
+      <svg
+        viewBox="0 0 600 320"
+        fill="none"
+        preserveAspectRatio="none"
+        className="absolute inset-x-0 bottom-0 h-[34%] w-full lg:hidden"
+      >
+        <path
+          d="M0 120 C160 88, 320 156, 600 62 V320 H0 Z"
+          fill="#EDC881"
+        />
+        <path
+          d="M0 245 C220 198, 410 170, 600 132 V320 H0 Z"
+          fill="#E1BA71"
+          fillOpacity="0.45"
+        />
+      </svg>
+
+      {/* Desktop Pixel-Locked Stage: SVG horizon curve shares the exact 1280x720 coordinate box as the video */}
+      <div className="absolute right-0 bottom-0 hidden h-[630px] w-[1120px] lg:block xl:h-[720px] xl:w-[1280px] 2xl:h-[828px] 2xl:w-[1472px]">
+        {/* Layer 1: Clean single-horizon SVG wave matching the exact unfiltered video floor curve (no competing shadow bands) */}
+        <svg
+          viewBox="0 0 1280 720"
+          fill="none"
+          className="absolute inset-0 h-full w-full overflow-visible"
         >
-          <video
-            ref={videoRef}
-            src={VIDEO_SRC}
-            width={1280}
-            height={720}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            className="absolute right-0 bottom-0 h-[630px] w-[1120px] max-w-none contrast-[1.03] saturate-[1.03] xl:h-[720px] xl:w-[1280px] 2xl:h-[828px] 2xl:w-[1472px]"
+          <path
+            d="M-900 486 C-560 448, -220 446, 120 472 C290 486, 420 512, 550 510 C670 508, 760 472, 880 444 L1280 388 V720 H-900 Z"
+            fill="#EDC881"
           />
-        </div>
+        </svg>
+
+        {/* Layer 2: Higgsfield 5.0s seamless looping video (100% authentic desk & chair shadows, zero color-shift filter) */}
+        <video
+          ref={videoRef}
+          src={VIDEO_SRC}
+          width={1280}
+          height={720}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          style={VIDEO_MASK_STYLE}
+          className="absolute inset-0 block h-full w-full"
+        />
       </div>
     </div>
   );

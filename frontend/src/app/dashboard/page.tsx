@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { Header } from "@/components/Header";
+import { TabIcon } from "@/components/TabIcons";
 import { JobsUploadTab } from "@/components/tabs/JobsUploadTab";
 import { AgentTraceTab } from "@/components/tabs/AgentTraceTab";
 import { ApprovalGateTab } from "@/components/tabs/ApprovalGateTab";
@@ -357,26 +358,35 @@ export default function DashboardPage() {
           >
             {(
               [
-                { id: "jobs-upload", label: "01. Lowongan" },
-                { id: "agent-trace", label: "02. Trace AI" },
-                { id: "approval-gate", label: "03. Approval" },
+                { id: "jobs-upload", label: "Lowongan" },
+                { id: "agent-trace", label: "Trace AI" },
+                { id: "approval-gate", label: "Approval" },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                className={`min-h-[44px] rounded-md px-2 py-2 text-center text-xs font-semibold transition-colors ${
-                  activeTab === tab.id
-                    ? "bg-[#232C4A] text-white"
-                    : "border border-[#E6DEC8] bg-white text-[#232C4A]"
-                }`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md px-2 py-2 text-center text-xs font-semibold transition-colors ${
+                    isSelected
+                      ? "bg-[#232C4A] text-white"
+                      : "border border-[#E6DEC8] bg-white text-[#232C4A] hover:bg-[#FCF8EE]"
+                  }`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  <TabIcon
+                    tab={tab.id}
+                    className={`h-4 w-4 shrink-0 ${
+                      isSelected ? "text-[#F3D69C]" : "text-[#8C5800]"
+                    }`}
+                  />
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {activeTab === "jobs-upload" && (

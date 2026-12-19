@@ -44,6 +44,20 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  [data-reveal],
+  .luma-reveal-child,
+  .luma-sketch-stroke,
+  .luma-sketch-clip,
+  .luma-sketch-note,
+  .luma-sketch-nudge,
+  .luma-hero-draw-1,
+  .luma-hero-draw-2 {
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+    clip-path: none !important;
+  }
 }
 
 body {
@@ -84,4 +98,119 @@ body {
     outline: 2px solid var(--luma-navy);
     outline-offset: 2px;
   }
+}
+
+/* Hand-Drawn Sketch Reveal scroll & hero stroke choreography */
+@keyframes luma-stroke-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.luma-hero-draw-1 {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: luma-stroke-draw 680ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+}
+
+.luma-hero-draw-2 {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: luma-stroke-draw 560ms cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards;
+}
+
+[data-reveal="fade-up"] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+[data-reveal="fade-up"][data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+[data-reveal="hitl-focus"] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.986);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+[data-reveal="hitl-focus"][data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Staggered child items inside a ScrollReveal group */
+.luma-reveal-child {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--child-delay, 0ms),
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--child-delay, 0ms);
+}
+
+[data-visible="true"] .luma-reveal-child {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Solid hand-drawn SVG marker stroke drawing left-to-right on reveal */
+.luma-sketch-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 720ms cubic-bezier(0.22, 1, 0.36, 1) 240ms;
+}
+
+[data-visible="true"] .luma-sketch-stroke {
+  stroke-dashoffset: 0;
+}
+
+/* Dotted hand-drawn SVG connectors drawing left-to-right while preserving dot dashes */
+.luma-sketch-clip {
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  transition:
+    clip-path 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--sketch-delay, 280ms),
+    opacity 280ms ease var(--sketch-delay, 280ms);
+}
+
+[data-visible="true"] .luma-sketch-clip {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+
+/* Handwritten Caveat editorial notes appearing like fresh pencil annotations */
+.luma-sketch-note {
+  opacity: 0;
+  transform: translate3d(-10px, 8px, 0) rotate(-1.5deg);
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1) 240ms,
+    transform 580ms cubic-bezier(0.22, 1, 0.36, 1) 240ms;
+}
+
+[data-visible="true"] .luma-sketch-note {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+}
+
+/* Directional pointer nudge for Stage 03 HITL annotation */
+.luma-sketch-nudge {
+  opacity: 0;
+  transform: translate3d(14px, 0, 0);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1) 340ms,
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 340ms;
+}
+
+[data-visible="true"] .luma-sketch-nudge {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }

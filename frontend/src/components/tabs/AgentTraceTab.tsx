@@ -35,8 +35,8 @@ export function AgentTraceTab({
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4F566F]">
           Tab ini kosong karena agen AI belum dipicu. Isi kriteria lowongan dan
-          unggah minimal 1 berkas CV di Tab 01, atau langsung muat paket data
-          sintetis untuk melihat urutan kerja agen.
+          unggah minimal 1 berkas CV di tab Lowongan dan Upload CV, atau
+          langsung muat paket data sintetis untuk melihat urutan kerja agen.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <button

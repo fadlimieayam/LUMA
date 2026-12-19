@@ -1,52 +1,20 @@
+import { CSSProperties } from "react";
 import Link from "next/link";
 import { LandingHeroVideo } from "@/components/LandingHeroVideo";
+import { LandingNavbar } from "@/components/LandingNavbar";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#FCF8EE] text-[#232C4A]">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-[#DFBE7B]/90 bg-[#F8DCA6]/95 backdrop-blur-xs">
-        <div className="mx-auto flex min-h-[64px] w-full max-w-[1560px] items-center justify-between gap-2 px-5 py-2.5 sm:min-h-[72px] sm:px-8 sm:py-3 lg:px-12 xl:px-16">
-          <Link
-            href="/"
-            className="flex shrink-0 items-baseline rounded-md py-1 text-[#232C4A]"
-          >
-            <span className="font-heading text-2xl font-extrabold tracking-tight">
-              LUMA
-            </span>
-          </Link>
-
-          <nav
-            aria-label="Navigasi utama halaman depan"
-            className="flex items-center gap-1.5 sm:gap-5"
-          >
-            <a
-              href="#alur-kerja"
-              className="inline-flex min-h-[40px] items-center rounded-lg px-2.5 text-sm font-medium text-[#232C4A] transition-colors hover:bg-[#E6C17B]/55 sm:min-h-[44px]"
-            >
-              Alur Kerja
-            </a>
-            <a
-              href="#kontrol-hitl"
-              className="hidden min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-[#232C4A] transition-colors hover:bg-[#E6C17B]/55 sm:inline-flex"
-            >
-              Kontrol HITL
-            </a>
-            <Link
-              href="/dashboard"
-              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-lg bg-[#232C4A] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_2px_10px_rgba(35,44,74,0.16)] transition-all hover:-translate-y-0.5 hover:bg-[#33395B] active:translate-y-0 active:bg-[#192038] sm:min-h-[44px] sm:px-5 sm:py-2.5"
-            >
-              Buka Dashboard
-            </Link>
-          </nav>
-        </div>
-      </header>
+      {/* Top Navigation with Scroll-Spy & Thin Progress Bar */}
+      <LandingNavbar />
 
       <main className="flex-1">
         {/* Hero Section: Full-viewport adaptive warm cream-honey hero with crisp SVG waves & seamless looping stage */}
         <section
           aria-labelledby="hero-heading"
-          className="relative flex min-h-[calc(100svh-64px)] items-center overflow-hidden border-b border-[#DFBE7B] bg-[#F8DCA6] sm:min-h-[calc(100svh-72px)]"
+          className="relative flex min-h-[calc(100svh-64px)] items-center overflow-hidden border-b border-[#DFBE7B] bg-[#F7DBA4] sm:min-h-[calc(100svh-72px)]"
         >
           {/* Full-bleed desktop looping background animation (hidden on mobile) */}
           <LandingHeroVideo />
@@ -74,6 +42,8 @@ export default function LandingPage() {
                       stroke="#AE7003"
                       strokeWidth="3.2"
                       strokeLinecap="round"
+                      pathLength={1}
+                      className="luma-hero-draw-1"
                     />
                     <path
                       d="M16 17.5 C 110 13, 224 18.5, 358 13.5"
@@ -81,6 +51,8 @@ export default function LandingPage() {
                       strokeWidth="2.2"
                       strokeLinecap="round"
                       strokeOpacity="0.85"
+                      pathLength={1}
+                      className="luma-hero-draw-2"
                     />
                   </svg>
                 </span>
@@ -142,9 +114,12 @@ export default function LandingPage() {
         <section
           id="alur-kerja"
           aria-labelledby="workflow-heading"
-          className="relative mx-auto w-full max-w-[1560px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20 xl:px-16"
+          className="relative mx-auto w-full max-w-[1560px] scroll-mt-20 px-5 py-16 sm:px-8 lg:px-12 lg:py-20 xl:px-16"
         >
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <ScrollReveal
+            variant="fade-up"
+            className="flex flex-col justify-between gap-4 md:flex-row md:items-end"
+          >
             <div className="max-w-2xl">
               <h2
                 id="workflow-heading"
@@ -165,6 +140,8 @@ export default function LandingPage() {
                       stroke="#E9AA03"
                       strokeWidth="3"
                       strokeLinecap="round"
+                      pathLength={1}
+                      className="luma-sketch-stroke"
                     />
                   </svg>
                 </span>
@@ -172,7 +149,7 @@ export default function LandingPage() {
             </div>
 
             {/* Subtle organic dotted flow note on desktop */}
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="luma-sketch-note hidden items-center gap-2 md:flex">
               <span className="font-hand text-xl font-semibold text-[#8C5800]">
                 3 tahap ringkas, tanpa login
               </span>
@@ -180,7 +157,8 @@ export default function LandingPage() {
                 aria-hidden="true"
                 viewBox="0 0 48 20"
                 fill="none"
-                className="h-5 w-12 text-[#AE7003]"
+                style={{ "--sketch-delay": "340ms" } as CSSProperties}
+                className="luma-sketch-clip h-5 w-12 text-[#AE7003]"
               >
                 <path
                   d="M2 14 C 16 4, 30 4, 44 12"
@@ -191,11 +169,17 @@ export default function LandingPage() {
                 />
               </svg>
             </div>
-          </div>
+          </ScrollReveal>
 
-          {/* Row 1: Stage 01 & Stage 02 with subtle hand-drawn connector on desktop */}
-          <div className="relative mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-            <article className="flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-white p-6 shadow-[0_4px_20px_rgba(35,44,74,0.04)] transition-colors hover:border-[#C9BFA6] sm:p-8">
+          {/* Row 1: Stage 01 & Stage 02 with hand-drawn dotted connector sketching across */}
+          <ScrollReveal
+            variant="group"
+            className="relative mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8"
+          >
+            <article
+              style={{ "--child-delay": "60ms" } as CSSProperties}
+              className="luma-reveal-child flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-white p-6 shadow-[0_4px_20px_rgba(35,44,74,0.04)] transition-colors hover:border-[#C9BFA6] sm:p-8"
+            >
               <div>
                 <p className="font-mono text-xs font-semibold text-[#8C5800]">
                   TAHAP 01
@@ -221,7 +205,8 @@ export default function LandingPage() {
               aria-hidden="true"
               viewBox="0 0 44 24"
               fill="none"
-              className="pointer-events-none absolute top-1/2 left-1/2 z-10 hidden h-6 w-11 -translate-x-1/2 -translate-y-1/2 text-[#232C4A]/45 lg:block"
+              style={{ "--sketch-delay": "280ms" } as CSSProperties}
+              className="luma-sketch-clip pointer-events-none absolute top-1/2 left-1/2 z-10 hidden h-6 w-11 -translate-x-1/2 -translate-y-1/2 text-[#232C4A]/45 lg:block"
             >
               <path
                 d="M2 14 C 14 6, 26 6, 39 13"
@@ -239,7 +224,10 @@ export default function LandingPage() {
               />
             </svg>
 
-            <article className="flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-white p-6 shadow-[0_4px_20px_rgba(35,44,74,0.04)] transition-colors hover:border-[#C9BFA6] sm:p-8">
+            <article
+              style={{ "--child-delay": "220ms" } as CSSProperties}
+              className="luma-reveal-child flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-white p-6 shadow-[0_4px_20px_rgba(35,44,74,0.04)] transition-colors hover:border-[#C9BFA6] sm:p-8"
+            >
               <div>
                 <p className="font-mono text-xs font-semibold text-[#8C5800]">
                   TAHAP 02
@@ -259,68 +247,70 @@ export default function LandingPage() {
                 </span>
               </div>
             </article>
-          </div>
+          </ScrollReveal>
 
           {/* Row 2: Emphasized Full-Width Stage 03 HITL Approval Gate */}
-          <article
-            id="kontrol-hitl"
-            className="relative mt-7 flex flex-col justify-between gap-6 rounded-xl border-[1.5px] border-[#AE7003] bg-[#FDF3D8] p-6 shadow-[0_10px_28px_rgba(174,112,3,0.08)] sm:p-8 lg:flex-row lg:items-center"
-          >
-            <div className="max-w-3xl">
-              <div className="flex flex-wrap items-center gap-3">
-                <p className="font-mono text-xs font-semibold text-[#8C5800]">
-                  TAHAP 03: HUMAN-IN-THE-LOOP (APPROVAL GATE)
+          <ScrollReveal variant="hitl-focus" delayMs={100} className="mt-7">
+            <article
+              id="kontrol-hitl"
+              className="relative flex scroll-mt-28 flex-col justify-between gap-6 rounded-xl border-[1.5px] border-[#AE7003] bg-[#FDF3D8] p-6 shadow-[0_10px_28px_rgba(174,112,3,0.08)] sm:p-8 lg:flex-row lg:items-center"
+            >
+              <div className="max-w-3xl">
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="font-mono text-xs font-semibold text-[#8C5800]">
+                    TAHAP 03: HUMAN-IN-THE-LOOP (APPROVAL GATE)
+                  </p>
+                  <span className="luma-sketch-nudge font-hand inline-flex items-center gap-1.5 text-lg font-semibold text-[#232C4A]">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 14"
+                      fill="none"
+                      className="h-3.5 w-6 text-[#AE7003]"
+                    >
+                      <path
+                        d="M22 7 C 14 7, 10 7, 3 7"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeDasharray="2 3"
+                      />
+                      <path
+                        d="M7 3 L 2.5 7 L 7 11"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span>selalu berhenti dulu di sini</span>
+                  </span>
+                </div>
+
+                <h3 className="font-heading mt-2 text-2xl font-extrabold tracking-tight text-[#232C4A] sm:text-[26px]">
+                  Tinjau, Atur Tanggal dan Konfirmasi Undangan
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#33395B]">
+                  Agen selalu berhenti di status{" "}
+                  <code className="rounded bg-white/85 px-1.5 py-0.5 font-mono text-xs font-semibold text-[#232C4A]">
+                    PENDING_APPROVAL
+                  </code>
+                  . HRD membaca alasan penilaian AI, memilih kandidat yang lolos
+                  atau menolak yang tidak sesuai (tercatat ke Audit Log), serta
+                  mengatur tanggal dan jam wawancara sebelum link Google Meet dan
+                  email dikirim.
                 </p>
-                <span className="font-hand inline-flex items-center gap-1.5 text-lg font-semibold text-[#232C4A]">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 14"
-                    fill="none"
-                    className="h-3.5 w-6 text-[#AE7003]"
-                  >
-                    <path
-                      d="M22 7 C 14 7, 10 7, 3 7"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeDasharray="2 3"
-                    />
-                    <path
-                      d="M7 3 L 2.5 7 L 7 11"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <span>selalu berhenti dulu di sini</span>
-                </span>
               </div>
 
-              <h3 className="font-heading mt-2 text-2xl font-extrabold tracking-tight text-[#232C4A] sm:text-[26px]">
-                Tinjau, Atur Tanggal dan Konfirmasi Undangan
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#33395B]">
-                Agen selalu berhenti di status{" "}
-                <code className="rounded bg-white/85 px-1.5 py-0.5 font-mono text-xs font-semibold text-[#232C4A]">
-                  PENDING_APPROVAL
-                </code>
-                . HRD membaca alasan penilaian AI, memilih kandidat yang lolos
-                atau menolak yang tidak sesuai (tercatat ke Audit Log), serta
-                mengatur tanggal dan jam wawancara sebelum link Google Meet dan
-                email dikirim.
-              </p>
-            </div>
-
-            <div className="shrink-0">
-              <Link
-                href="/dashboard"
-                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-[#E9AA03] px-6 py-3 text-sm font-bold text-[#232C4A] shadow-[0_4px_14px_rgba(174,112,3,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#D99B00] active:translate-y-0 active:bg-[#C68D00] lg:w-auto"
-              >
-                Masuk ke Dashboard HRD
-              </Link>
-            </div>
-          </article>
+              <div className="shrink-0">
+                <Link
+                  href="/dashboard"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-[#E9AA03] px-6 py-3 text-sm font-bold text-[#232C4A] shadow-[0_4px_14px_rgba(174,112,3,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#D99B00] active:translate-y-0 active:bg-[#C68D00] lg:w-auto"
+                >
+                  Masuk ke Dashboard HRD
+                </Link>
+              </div>
+            </article>
+          </ScrollReveal>
         </section>
       </main>
 
