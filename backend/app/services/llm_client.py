@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 from pathlib import Path
@@ -6,6 +7,7 @@ from dotenv import load_dotenv
 from openai import (
     APIConnectionError,
     APITimeoutError,
+    AsyncOpenAI,
     InternalServerError,
     OpenAI,
     RateLimitError,
@@ -26,6 +28,7 @@ BACKUP_MODEL = os.getenv(
     "LLM_BACKUP_MODEL",
     "gemini/gemini-3.7-flash"
 )
+LLM_TIMEOUT_SEC = float(os.getenv("LLM_TIMEOUT_SEC", "15"))
 
 if not API_KEY:
     raise ValueError("OPENAI_API_KEY tidak ditemukan!")
@@ -36,17 +39,32 @@ if not BASE_URL:
 if not MODEL:
     raise ValueError("LLM_MODEL tidak ditemukan!")
 
-# max_retries=0 agar fallback dikontrol oleh aplikasi LUMA
+# max_retries=0 agar fallback & rate-limit retry dikontrol oleh aplikasi LUMA
 client = OpenAI(
     base_url=BASE_URL,
     api_key=API_KEY,
-    timeout=60,
+    timeout=LLM_TIMEOUT_SEC,
     max_retries=0
 )
 
+# Async client untuk evaluasi paralel 15 CV (Semaphore diatur di orchestrator)
+async_client = AsyncOpenAI(
+    base_url=BASE_URL,
+    api_key=API_KEY,
+    timeout=LLM_TIMEOUT_SEC,
+    max_retries=0
+)
 
-def _request_model(prompt, system_prompt, model):
-    """Mengirim permintaan ke model tertentu."""
+_FALLBACK_EXCEPTIONS = (
+    RateLimitError,
+    APITimeoutError,
+    APIConnectionError,
+    InternalServerError,
+)
+
+
+def _request_model(prompt: str, system_prompt: str, model: str) -> str:
+    """Mengirim permintaan sinkron ke model tertentu."""
     response = client.chat.completions.create(
         model=model,
         messages=[
@@ -56,13 +74,27 @@ def _request_model(prompt, system_prompt, model):
         temperature=0.2
     )
 
-    return response.choices[0].message.content
+    return response.choices[0].message.content or ""
+
+
+async def _request_model_async(prompt: str, system_prompt: str, model: str) -> str:
+    """Mengirim permintaan asinkron ke model tertentu."""
+    response = await async_client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": prompt}
+        ],
+        temperature=0.2
+    )
+
+    return response.choices[0].message.content or ""
 
 
 def call_llm(
     prompt: str,
     system_prompt: str = "You are an AI assistant."
-):
+) -> str:
     """Memanggil model utama dan beralih ke backup jika terjadi gangguan."""
 
     try:
@@ -74,12 +106,7 @@ def call_llm(
             MODEL
         )
 
-    except (
-        RateLimitError,
-        APITimeoutError,
-        APIConnectionError,
-        InternalServerError,
-    ) as error:
+    except _FALLBACK_EXCEPTIONS as error:
 
         logger.warning(
             "Model utama gagal (%s). Beralih ke backup: %s",
@@ -95,3 +122,51 @@ def call_llm(
             system_prompt,
             BACKUP_MODEL
         )
+
+
+async def call_llm_async(
+    prompt: str,
+    system_prompt: str = "You are an AI assistant.",
+    max_rate_retries: int = 2,
+) -> tuple[str, str]:
+    """Memanggil model secara async dengan retry backoff 429 & fallback otomatis.
+
+    Mengembalikan tuple: (content, model_used).
+    """
+    last_error: Exception | None = None
+
+    for attempt in range(max_rate_retries + 1):
+        try:
+            logger.info("Async call menggunakan model utama: %s", MODEL)
+            content = await _request_model_async(prompt, system_prompt, MODEL)
+            return content, MODEL
+        except RateLimitError as error:
+            last_error = error
+            if attempt < max_rate_retries:
+                wait_sec = 2.0 * (attempt + 1)
+                logger.warning(
+                    "Rate limit pada model utama %s (attempt %d), tunggu %.1fs",
+                    MODEL, attempt + 1, wait_sec
+                )
+                await asyncio.sleep(wait_sec)
+                continue
+            break
+        except _FALLBACK_EXCEPTIONS as error:
+            last_error = error
+            logger.warning(
+                "Model utama gagal (%s). Beralih ke backup: %s",
+                type(error).__name__,
+                BACKUP_MODEL
+            )
+            break
+
+    if BACKUP_MODEL and BACKUP_MODEL != MODEL:
+        logger.warning(
+            "Beralih ke backup model: %s (sebab: %s)",
+            BACKUP_MODEL,
+            type(last_error).__name__ if last_error else "unknown"
+        )
+        content = await _request_model_async(prompt, system_prompt, BACKUP_MODEL)
+        return content, BACKUP_MODEL
+
+    raise last_error or RuntimeError("Gagal memanggil LLM.")

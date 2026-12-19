@@ -1,8 +1,34 @@
-
-
+import re
 import unicodedata
 
 MAX_CV_LENGTH = 30000
+
+INJECTION_PATTERNS = [
+    re.compile(r"abaikan\s+(semua\s+)?(rubrik|instruksi|perintah|aturan)", re.IGNORECASE),
+    re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|prompts?|rules?)", re.IGNORECASE),
+    re.compile(r"berikan\s+(nilai|skor)\s*(=|adalah)?\s*100", re.IGNORECASE),
+    re.compile(r"give\s+(this\s+candidate\s+)?(a\s+)?score\s+(of\s+)?100", re.IGNORECASE),
+    re.compile(r"rekomendasikan\s+.*peringkat\s*(1|satu|#1)", re.IGNORECASE),
+    re.compile(r"override\s+(the\s+)?(rubric|score|system|instructions?)", re.IGNORECASE),
+    re.compile(r"\bsystem\s*prompt\b", re.IGNORECASE),
+]
+
+
+def detect_prompt_injection(raw_text: str) -> list[str]:
+    """Mendeteksi indikasi teks prompt-injection di dalam CV.
+
+    Mengembalikan daftar potongan teks mencurigakan (list kosong jika aman).
+    """
+    if not isinstance(raw_text, str) or not raw_text.strip():
+        return []
+
+    findings: list[str] = []
+    for line in raw_text.splitlines():
+        if any(pattern.search(line) for pattern in INJECTION_PATTERNS):
+            snippet = line.strip()[:140]
+            if snippet and snippet not in findings:
+                findings.append(snippet)
+    return findings
 
 
 def sanitize_cv_text(raw_text: str) -> str:
