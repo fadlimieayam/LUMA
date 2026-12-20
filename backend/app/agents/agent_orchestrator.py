@@ -13,13 +13,14 @@ import asyncio
 import json
 import re
 import time
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable
+from typing import Any
 from urllib.parse import urlparse
 
 from app.services.cv_evaluator import evaluate_cv, evaluate_cv_async
 from app.services.cv_parser import parse_cv
-from app.services.github_checker import check_github_profile
+from app.services.github_checker import check_github_profile, normalize_github_username
 from app.services.linkedin_checker import verify_linkedin_url
 from app.services.prompt_guard import detect_prompt_injection
 
@@ -59,7 +60,7 @@ def _make_trace(
 
 def _clamp_int(value: Any, low: int, high: int) -> int:
     try:
-        num = int(round(float(value)))
+        num = round(float(value))
     except (TypeError, ValueError):
         num = 0
     return max(low, min(high, num))
@@ -114,10 +115,30 @@ def _normalize_evaluation(raw_eval: dict[str, Any], injection_findings: list[str
 
 
 def _extract_github_username(github_url: str | None) -> str | None:
+    """Ekstrak dan normalisasi username GitHub dari URL atau teks profil."""
     if not github_url:
         return None
+    normalized = normalize_github_username(github_url)
+    if normalized:
+        return normalized
     parts = [p for p in urlparse(github_url).path.strip("/").split("/") if p]
     return parts[0] if parts else None
+
+
+def _build_unreadable_evaluation(reason: str) -> dict[str, Any]:
+    """Membuat output rubrik standar (skor 0) untuk CV kosong/scan gambar/rusak."""
+    return _normalize_evaluation(
+        {
+            "candidate_summary": reason,
+            "technical_skills": {"score": 0, "reason": "Teks CV tidak terbaca"},
+            "experience_projects": {"score": 0, "reason": "Teks CV tidak terbaca"},
+            "github_linkedin": {"score": 0, "reason": "Teks CV tidak terbaca"},
+            "strengths": [],
+            "weaknesses": [reason],
+            "recommendation": "Not Recommended",
+        },
+        [],
+    )
 
 
 def parse_evaluation_result(result: Any) -> dict[str, Any]:
@@ -152,13 +173,14 @@ def run_candidate_pipeline(
     t0 = time.perf_counter()
     try:
         candidate = parse_cv(filename, content)
+        parse_ok = candidate.get("is_readable", bool(candidate.get("raw_text", "").strip()))
         trace.append(_make_trace(
             step="parse_cv",
             tool_name="cv_parser.py",
-            status="success",
+            status="success" if parse_ok else "warning",
             candidate_name=filename,
             duration_ms=int((time.perf_counter() - t0) * 1000),
-            detail=f"Berhasil ekstrak teks dari {filename}",
+            detail=candidate.get("parse_message", f"Berhasil ekstrak teks dari {filename}"),
         ))
     except Exception as error:
         trace.append(_make_trace(
@@ -173,6 +195,28 @@ def run_candidate_pipeline(
             "success": False,
             "error": f"Gagal membaca CV: {error}",
             "reasoning_trace": trace,
+        }
+
+    # Guard CV kosong / PDF scan gambar / file rusak -> skor 0 tanpa crash
+    if not candidate.get("is_readable", True):
+        unreadable_msg = candidate.get(
+            "parse_message",
+            "Teks tidak terbaca (kemungkinan PDF kosong atau scan gambar).",
+        )
+        return {
+            "success": True,
+            "candidate": {
+                "filename": candidate["filename"],
+                "email": candidate["email"],
+                "github_url": candidate["github_url"],
+                "linkedin_url": candidate["linkedin_url"],
+            },
+            "github": {"success": False, "status": "SKIPPED", "error": "Dilewati karena CV tidak terbaca"},
+            "linkedin": {"valid": False, "status": "SKIPPED", "message": "Dilewati karena CV tidak terbaca"},
+            "evaluation": _build_unreadable_evaluation(unreadable_msg),
+            "suggested_slots": [],
+            "reasoning_trace": trace,
+            "status": "PENDING_APPROVAL",
         }
 
     # 1b. Deteksi prompt-injection
@@ -323,26 +367,18 @@ async def _evaluate_single_record_async(
 
         # 2. Guard CV kosong / terlalu pendek (< 50 karakter)
         if len(raw_text.strip()) < 50:
+            reason = "Teks tidak terbaca: CV kosong atau PDF scan gambar (< 50 karakter)."
             trace.append(_make_trace(
                 step="parse_cv",
                 tool_name="cv_parser.py",
                 status="warning",
                 candidate_name=name,
-                detail="Teks CV < 50 karakter; diberi skor 0 (kosong/scan gambar)",
+                detail=reason,
                 on_trace=on_trace,
             ))
-            evaluation = _normalize_evaluation(
-                {
-                    "candidate_summary": "CV kosong atau tidak terbaca (< 50 karakter).",
-                    "technical_skills": {"score": 0, "reason": "Data CV kosong"},
-                    "experience_projects": {"score": 0, "reason": "Data CV kosong"},
-                    "github_linkedin": {"score": 0, "reason": "Data CV kosong"},
-                    "strengths": [],
-                    "weaknesses": ["PDF kosong atau scan gambar tanpa teks"],
-                    "recommendation": "Not Recommended",
-                },
-                injection_findings,
-            )
+            evaluation = _build_unreadable_evaluation(reason)
+            if injection_findings:
+                evaluation = _normalize_evaluation(evaluation, injection_findings)
             return {
                 "id": record.get("id"),
                 "name": name,

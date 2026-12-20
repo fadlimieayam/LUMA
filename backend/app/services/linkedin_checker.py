@@ -1,55 +1,67 @@
+"""Verifikasi URL profil LinkedIn dengan fallback aman (tidak crash pada 403/999)."""
+
+from urllib.parse import urlparse
 
 import httpx
-from urllib.parse import urlparse
 
 
 def verify_linkedin_url(url: str | None) -> dict:
-    if not url:
+    """Memeriksa format dan keterjangkauan URL profil LinkedIn kandidat."""
+    if not url or not str(url).strip():
         return {
             "valid": False,
             "status": "NOT_PROVIDED",
-            "message": "URL LinkedIn tidak tersedia"
+            "message": "URL LinkedIn tidak tersedia",
         }
 
-    parsed = urlparse(url.strip())
+    cleaned = str(url).strip()
+    try:
+        parsed = urlparse(cleaned)
+    except ValueError:
+        return {
+            "valid": False,
+            "status": "INVALID_URL",
+            "message": "Format URL LinkedIn tidak valid",
+        }
 
     if (
         parsed.scheme != "https"
         or parsed.hostname not in ("linkedin.com", "www.linkedin.com")
         or not parsed.path.startswith("/in/")
+        or len(parsed.path.strip("/").split("/")) < 2
     ):
         return {
             "valid": False,
             "status": "INVALID_URL",
-            "message": "Format URL LinkedIn tidak valid"
+            "message": "Format URL LinkedIn tidak valid",
         }
 
     try:
         with httpx.Client(
             timeout=10,
-            follow_redirects=False
+            follow_redirects=False,
         ) as client:
             response = client.get(
-                url,
-                headers={"User-Agent": "Mozilla/5.0"}
+                cleaned,
+                headers={"User-Agent": "Mozilla/5.0"},
             )
 
         if response.status_code == 200:
             return {
                 "valid": True,
                 "status": "ACCESSIBLE",
-                "message": "URL dapat diakses"
+                "message": "URL dapat diakses",
             }
 
         return {
             "valid": None,
             "status": "UNVERIFIED",
-            "message": f"LinkedIn memberikan HTTP {response.status_code}"
+            "message": f"LinkedIn memberikan HTTP {response.status_code}",
         }
 
     except httpx.HTTPError:
         return {
             "valid": None,
             "status": "UNVERIFIED",
-            "message": "Tidak dapat memverifikasi URL"
+            "message": "Tidak dapat memverifikasi URL",
         }

@@ -1,18 +1,53 @@
+"""Verifikasi profil GitHub via GitHub REST API dengan cache & fallback aman."""
+
 import os
+import re
+from urllib.parse import urlparse
+
 import requests
 
-
 GITHUB_API = "https://api.github.com"
+_USERNAME_REGEX = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 _GITHUB_CACHE: dict[str, dict] = {}
 
 
+def normalize_github_username(raw_value: str | None) -> str | None:
+    """Membersihkan input username atau URL GitHub; return None jika tidak valid/typo."""
+    if not raw_value:
+        return None
+
+    value = raw_value.strip()
+    if not value:
+        return None
+
+    # Jika caller mengirim URL lengkap seperti https://github.com/octocat
+    if "github.com/" in value.lower():
+        parsed = urlparse(value if value.startswith(("http://", "https://")) else f"https://{value}")
+        if parsed.hostname not in ("github.com", "www.github.com"):
+            return None
+        parts = [p for p in parsed.path.strip("/").split("/") if p]
+        value = parts[0] if parts else ""
+
+    value = value.lstrip("@").strip()
+    if not _USERNAME_REGEX.match(value):
+        return None
+    return value
+
+
 def check_github_profile(username: str) -> dict:
-    username = username.strip().lstrip("@")
+    """Memeriksa eksistensi akun GitHub, jumlah repo publik, stars, dan bahasa utama.
 
-    if not username or len(username) > 39:
-        raise ValueError("Username GitHub tidak valid.")
+    Tidak melempar exception untuk typo URL/username, 404, 403 rate-limit, atau gangguan jaringan.
+    """
+    clean_username = normalize_github_username(username)
+    if not clean_username:
+        return {
+            "success": False,
+            "status": "INVALID_USERNAME",
+            "error": "URL/username GitHub tidak valid.",
+        }
 
-    cache_key = username.lower()
+    cache_key = clean_username.lower()
     if cache_key in _GITHUB_CACHE:
         return _GITHUB_CACHE[cache_key]
 
@@ -25,20 +60,22 @@ def check_github_profile(username: str) -> dict:
 
     try:
         response = requests.get(
-            f"{GITHUB_API}/users/{username}",
+            f"{GITHUB_API}/users/{clean_username}",
             headers=headers,
             timeout=10,
         )
     except requests.RequestException as exc:
         return {
             "success": False,
+            "status": "NETWORK_ERROR",
             "error": f"Gagal terhubung ke GitHub API ({type(exc).__name__}).",
         }
 
     if response.status_code == 404:
         res = {
             "success": False,
-            "error": "Profil GitHub tidak ditemukan.",
+            "status": "NOT_FOUND",
+            "error": "Profil GitHub tidak ditemukan (periksa typo username).",
         }
         _GITHUB_CACHE[cache_key] = res
         return res
@@ -46,15 +83,22 @@ def check_github_profile(username: str) -> dict:
     if response.status_code == 403:
         return {
             "success": False,
+            "status": "RATE_LIMITED",
             "error": "Rate-limit GitHub API tercapai (HTTP 403).",
         }
 
-    response.raise_for_status()
+    if response.status_code != 200:
+        return {
+            "success": False,
+            "status": "HTTP_ERROR",
+            "error": f"GitHub API mengembalikan HTTP {response.status_code}.",
+        }
+
     profile = response.json()
 
     try:
         repos_response = requests.get(
-            f"{GITHUB_API}/users/{username}/repos",
+            f"{GITHUB_API}/users/{clean_username}/repos",
             headers=headers,
             params={"per_page": 100, "sort": "updated"},
             timeout=10,
@@ -63,9 +107,9 @@ def check_github_profile(username: str) -> dict:
     except requests.RequestException:
         repos = []
 
-    languages = {}
+    languages: dict[str, int] = {}
     total_stars = 0
-    repositories = []
+    repositories: list[dict] = []
 
     for repo in repos:
         if repo.get("fork"):
@@ -88,6 +132,7 @@ def check_github_profile(username: str) -> dict:
 
     result = {
         "success": True,
+        "status": "VERIFIED",
         "username": profile["login"],
         "name": profile.get("name"),
         "public_repos": profile.get("public_repos", 0),

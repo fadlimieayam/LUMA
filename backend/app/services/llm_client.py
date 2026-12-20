@@ -1,3 +1,10 @@
+"""Klien LLM untuk LUMA via gateway 9router (OpenAI-compatible API).
+
+Mendukung pemanggilan sinkron (`call_llm`) dan asinkron (`call_llm_async`)
+dengan timeout terukur, retry backoff HTTP 429, serta auto-fallback ke
+`LLM_BACKUP_MODEL` agar proses evaluasi tetap stabil saat salah satu model limit.
+"""
+
 import asyncio
 import logging
 import os
@@ -26,7 +33,7 @@ API_KEY = os.getenv("OPENAI_API_KEY")
 MODEL = os.getenv("LLM_MODEL")
 BACKUP_MODEL = os.getenv(
     "LLM_BACKUP_MODEL",
-    "gemini/gemini-3.7-flash"
+    "gemini/gemini-3.7-flash",
 )
 LLM_TIMEOUT_SEC = float(os.getenv("LLM_TIMEOUT_SEC", "15"))
 
@@ -44,7 +51,7 @@ client = OpenAI(
     base_url=BASE_URL,
     api_key=API_KEY,
     timeout=LLM_TIMEOUT_SEC,
-    max_retries=0
+    max_retries=0,
 )
 
 # Async client untuk evaluasi paralel 15 CV (Semaphore diatur di orchestrator)
@@ -52,7 +59,7 @@ async_client = AsyncOpenAI(
     base_url=BASE_URL,
     api_key=API_KEY,
     timeout=LLM_TIMEOUT_SEC,
-    max_retries=0
+    max_retries=0,
 )
 
 _FALLBACK_EXCEPTIONS = (
@@ -69,9 +76,9 @@ def _request_model(prompt: str, system_prompt: str, model: str) -> str:
         model=model,
         messages=[
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt}
+            {"role": "user", "content": prompt},
         ],
-        temperature=0.2
+        temperature=0.2,
     )
 
     return response.choices[0].message.content or ""
@@ -83,9 +90,9 @@ async def _request_model_async(prompt: str, system_prompt: str, model: str) -> s
         model=model,
         messages=[
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt}
+            {"role": "user", "content": prompt},
         ],
-        temperature=0.2
+        temperature=0.2,
     )
 
     return response.choices[0].message.content or ""
@@ -93,35 +100,24 @@ async def _request_model_async(prompt: str, system_prompt: str, model: str) -> s
 
 def call_llm(
     prompt: str,
-    system_prompt: str = "You are an AI assistant."
+    system_prompt: str = "You are an AI assistant.",
 ) -> str:
     """Memanggil model utama dan beralih ke backup jika terjadi gangguan."""
-
     try:
         logger.info("Menggunakan model utama: %s", MODEL)
-
-        return _request_model(
-            prompt,
-            system_prompt,
-            MODEL
-        )
+        return _request_model(prompt, system_prompt, MODEL)
 
     except _FALLBACK_EXCEPTIONS as error:
-
         logger.warning(
             "Model utama gagal (%s). Beralih ke backup: %s",
             type(error).__name__,
-            BACKUP_MODEL
+            BACKUP_MODEL,
         )
 
         if BACKUP_MODEL == MODEL:
             raise
 
-        return _request_model(
-            prompt,
-            system_prompt,
-            BACKUP_MODEL
-        )
+        return _request_model(prompt, system_prompt, BACKUP_MODEL)
 
 
 async def call_llm_async(
@@ -146,7 +142,7 @@ async def call_llm_async(
                 wait_sec = 2.0 * (attempt + 1)
                 logger.warning(
                     "Rate limit pada model utama %s (attempt %d), tunggu %.1fs",
-                    MODEL, attempt + 1, wait_sec
+                    MODEL, attempt + 1, wait_sec,
                 )
                 await asyncio.sleep(wait_sec)
                 continue
@@ -156,7 +152,7 @@ async def call_llm_async(
             logger.warning(
                 "Model utama gagal (%s). Beralih ke backup: %s",
                 type(error).__name__,
-                BACKUP_MODEL
+                BACKUP_MODEL,
             )
             break
 
@@ -164,7 +160,7 @@ async def call_llm_async(
         logger.warning(
             "Beralih ke backup model: %s (sebab: %s)",
             BACKUP_MODEL,
-            type(last_error).__name__ if last_error else "unknown"
+            type(last_error).__name__ if last_error else "unknown",
         )
         content = await _request_model_async(prompt, system_prompt, BACKUP_MODEL)
         return content, BACKUP_MODEL
