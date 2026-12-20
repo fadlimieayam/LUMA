@@ -1,3 +1,4 @@
+import os
 import re
 from pathlib import Path
 from typing import List, Optional
@@ -10,9 +11,13 @@ from app.schemas.upload import CandidateBrief, CandidateUploadResponse
 
 router = APIRouter(tags=["Candidates"])
 
-UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+UPLOAD_DIR = (
+    Path("/tmp/luma_uploads")
+    if os.getenv("VERCEL")
+    else Path(__file__).resolve().parents[2] / "uploads"
+)
 ALLOWED_EXTENSIONS = {".pdf", ".txt"}
-MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB per file
+MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024  # 2 MB per file
 
 EMAIL_REGEX = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
 GITHUB_REGEX = re.compile(r"(?:https?://)?(?:www\.)?github\.com/([a-zA-Z0-9-]+)", re.IGNORECASE)
@@ -100,7 +105,7 @@ async def upload_candidates(
         if len(content) > MAX_FILE_SIZE_BYTES:
             raise HTTPException(
                 status_code=400,
-                detail=f"File '{original_name}' melebihi batas ukuran 5 MB.",
+                detail=f"File '{original_name}' melebihi batas ukuran 2 MB.",
             )
 
         # Simpan salinan file sementara di folder uploads lokal

@@ -1,0 +1,2 @@
+# Dependensi khusus lokal untuk script 1x login OAuth (scripts/get_google_token.py)
+google-auth-oauthlib>=1.2.1
