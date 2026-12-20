@@ -25,6 +25,9 @@ env/
 backend/uploads/
 uploads/
 
+# Vercel local project link
+.vercel/
+
 # Node.js / Next.js (Frontend)
 frontend/node_modules/
 node_modules/
