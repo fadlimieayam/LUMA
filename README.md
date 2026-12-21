@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/Luma_logo_krem.png" alt="LUMA Logo" width="180">
+</p>  
+
 # LUMA — Agen Asisten Rekrutmen & Penjadwalan Wawancara UMKM/Startup
 
 > **Tech League 2026 — GDGoC IPB University (Cabang Software Development)**  
