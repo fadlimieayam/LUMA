@@ -1,13 +1,18 @@
-"""Klien LLM untuk LUMA via gateway 9router (OpenAI-compatible API).
+"""Klien LLM untuk LUMA via gateway 9router atau endpoint cloud OpenAI-compatible.
 
-Mendukung pemanggilan sinkron (`call_llm`) dan asinkron (`call_llm_async`)
-dengan timeout terukur, retry backoff HTTP 429, serta auto-fallback ke
-`LLM_BACKUP_MODEL` agar proses evaluasi tetap stabil saat salah satu model limit.
+Mendukung mode lokal (`http://localhost:20128/v1`) maupun produksi cloud (Render)
+melalui environment variables yang fleksibel:
+- Primary: `LLM_BASE_URL` / `OPENAI_BASE_URL`, `LLM_API_KEY` / `OPENAI_API_KEY`, `LLM_MODEL`
+- Backup (opsional provider terpisah di cloud): `LLM_BACKUP_BASE_URL`,
+  `LLM_BACKUP_API_KEY`, `LLM_BACKUP_MODEL`
+- Timeout & hemat token: `LLM_TIMEOUT_SEC` (default 15 detik),
+  `LLM_MAX_OUTPUT_TOKENS` (default 700 token)
 """
 
 import asyncio
 import logging
 import os
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -24,29 +29,37 @@ from openai import (
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Load .env dari root project LUMA
+# Load .env lokal jika ada; env var sistem/Render selalu diprioritaskan (override=False)
 ENV_PATH = Path(__file__).resolve().parents[3] / ".env"
-load_dotenv(dotenv_path=ENV_PATH, override=True)
+if ENV_PATH.exists():
+    load_dotenv(dotenv_path=ENV_PATH, override=False)
 
-BASE_URL = os.getenv("OPENAI_BASE_URL")
-API_KEY = os.getenv("OPENAI_API_KEY")
-MODEL = os.getenv("LLM_MODEL")
-BACKUP_MODEL = os.getenv(
-    "LLM_BACKUP_MODEL",
-    "gemini/gemini-3.7-flash",
-)
+BASE_URL = (
+    os.getenv("LLM_BASE_URL")
+    or os.getenv("OPENAI_BASE_URL")
+    or "http://localhost:20128/v1"
+).strip()
+API_KEY = (
+    os.getenv("LLM_API_KEY")
+    or os.getenv("OPENAI_API_KEY")
+    or ""
+).strip()
+MODEL = (os.getenv("LLM_MODEL") or "gemini/gemini-3.5-flash-lite").strip()
+
+BACKUP_BASE_URL = (os.getenv("LLM_BACKUP_BASE_URL") or BASE_URL).strip()
+BACKUP_API_KEY = (os.getenv("LLM_BACKUP_API_KEY") or API_KEY).strip()
+BACKUP_MODEL = (
+    os.getenv("LLM_BACKUP_MODEL")
+    or "gemini/gemini-3.7-flash"
+).strip()
+
 LLM_TIMEOUT_SEC = float(os.getenv("LLM_TIMEOUT_SEC", "15"))
+LLM_MAX_OUTPUT_TOKENS = int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "700"))
 
 if not API_KEY:
-    raise ValueError("OPENAI_API_KEY tidak ditemukan!")
+    raise ValueError("OPENAI_API_KEY atau LLM_API_KEY tidak ditemukan!")
 
-if not BASE_URL:
-    raise ValueError("OPENAI_BASE_URL tidak ditemukan!")
-
-if not MODEL:
-    raise ValueError("LLM_MODEL tidak ditemukan!")
-
-# max_retries=0 agar fallback & rate-limit retry dikontrol oleh aplikasi LUMA
+# max_retries=0 agar fallback & rate-limit retry dikontrol langsung oleh LUMA
 client = OpenAI(
     base_url=BASE_URL,
     api_key=API_KEY,
@@ -54,7 +67,6 @@ client = OpenAI(
     max_retries=0,
 )
 
-# Async client untuk evaluasi paralel 15 CV (Semaphore diatur di orchestrator)
 async_client = AsyncOpenAI(
     base_url=BASE_URL,
     api_key=API_KEY,
@@ -62,37 +74,95 @@ async_client = AsyncOpenAI(
     max_retries=0,
 )
 
+# Client backup terpisah jika cloud memakai provider cadangan berbeda (mis. Groq/OpenRouter)
+if BACKUP_BASE_URL != BASE_URL or BACKUP_API_KEY != API_KEY:
+    backup_client = OpenAI(
+        base_url=BACKUP_BASE_URL,
+        api_key=BACKUP_API_KEY or API_KEY,
+        timeout=LLM_TIMEOUT_SEC,
+        max_retries=0,
+    )
+    backup_async_client = AsyncOpenAI(
+        base_url=BACKUP_BASE_URL,
+        api_key=BACKUP_API_KEY or API_KEY,
+        timeout=LLM_TIMEOUT_SEC,
+        max_retries=0,
+    )
+else:
+    backup_client = client
+    backup_async_client = async_client
+
 _FALLBACK_EXCEPTIONS = (
     RateLimitError,
     APITimeoutError,
     APIConnectionError,
     InternalServerError,
+    TimeoutError,
 )
 
 
-def _request_model(prompt: str, system_prompt: str, model: str) -> str:
+def has_backup_provider() -> bool:
+    """True jika ada model atau endpoint cadangan yang berbeda dari primary."""
+    return bool(
+        BACKUP_MODEL
+        and (BACKUP_MODEL != MODEL or BACKUP_BASE_URL != BASE_URL)
+    )
+
+
+def get_llm_config_summary() -> dict[str, object]:
+    """Ringkasan konfigurasi LLM aman (tanpa API key) untuk diagnosa cloud/lokal."""
+    is_local = "localhost" in BASE_URL or "127.0.0.1" in BASE_URL
+    return {
+        "mode": "local" if is_local else "cloud",
+        "primary_base_url": BASE_URL,
+        "primary_model": MODEL,
+        "backup_base_url": BACKUP_BASE_URL,
+        "backup_model": BACKUP_MODEL,
+        "separate_backup_provider": BACKUP_BASE_URL != BASE_URL,
+        "timeout_sec": LLM_TIMEOUT_SEC,
+        "max_output_tokens": LLM_MAX_OUTPUT_TOKENS,
+    }
+
+
+def _request_model(
+    prompt: str,
+    system_prompt: str,
+    model: str,
+    *,
+    use_backup_client: bool = False,
+) -> str:
     """Mengirim permintaan sinkron ke model tertentu."""
-    response = client.chat.completions.create(
+    target_client = backup_client if use_backup_client else client
+    response = target_client.chat.completions.create(
         model=model,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
         ],
         temperature=0.2,
+        max_tokens=LLM_MAX_OUTPUT_TOKENS,
     )
 
     return response.choices[0].message.content or ""
 
 
-async def _request_model_async(prompt: str, system_prompt: str, model: str) -> str:
+async def _request_model_async(
+    prompt: str,
+    system_prompt: str,
+    model: str,
+    *,
+    use_backup_client: bool = False,
+) -> str:
     """Mengirim permintaan asinkron ke model tertentu."""
-    response = await async_client.chat.completions.create(
+    target_client = backup_async_client if use_backup_client else async_client
+    response = await target_client.chat.completions.create(
         model=model,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
         ],
         temperature=0.2,
+        max_tokens=LLM_MAX_OUTPUT_TOKENS,
     )
 
     return response.choices[0].message.content or ""
@@ -102,39 +172,53 @@ def call_llm(
     prompt: str,
     system_prompt: str = "You are an AI assistant.",
 ) -> str:
-    """Memanggil model utama dan beralih ke backup jika terjadi gangguan."""
+    """Memanggil model utama dan otomatis beralih ke backup jika limit/lambat (>15s)."""
+    t0 = time.perf_counter()
     try:
         logger.info("Menggunakan model utama: %s", MODEL)
         return _request_model(prompt, system_prompt, MODEL)
 
     except _FALLBACK_EXCEPTIONS as error:
+        elapsed = round(time.perf_counter() - t0, 2)
         logger.warning(
-            "Model utama gagal (%s). Beralih ke backup: %s",
+            "Model utama gagal (%s setelah %.2fs). Beralih ke backup: %s",
             type(error).__name__,
+            elapsed,
             BACKUP_MODEL,
         )
 
-        if BACKUP_MODEL == MODEL:
+        if not has_backup_provider():
             raise
 
-        return _request_model(prompt, system_prompt, BACKUP_MODEL)
+        return _request_model(
+            prompt,
+            system_prompt,
+            BACKUP_MODEL,
+            use_backup_client=True,
+        )
 
 
 async def call_llm_async(
     prompt: str,
     system_prompt: str = "You are an AI assistant.",
     max_rate_retries: int = 2,
+    timeout_sec: float | None = None,
 ) -> tuple[str, str]:
-    """Memanggil model secara async dengan retry backoff 429 & fallback otomatis.
+    """Memanggil model secara async dengan guard timeout (>15s), retry 429, & fallback.
 
     Mengembalikan tuple: (content, model_used).
     """
+    effective_timeout = LLM_TIMEOUT_SEC if timeout_sec is None else timeout_sec
     last_error: Exception | None = None
 
     for attempt in range(max_rate_retries + 1):
+        t0 = time.perf_counter()
         try:
             logger.info("Async call menggunakan model utama: %s", MODEL)
-            content = await _request_model_async(prompt, system_prompt, MODEL)
+            content = await asyncio.wait_for(
+                _request_model_async(prompt, system_prompt, MODEL),
+                timeout=effective_timeout,
+            )
             return content, MODEL
         except RateLimitError as error:
             last_error = error
@@ -149,20 +233,31 @@ async def call_llm_async(
             break
         except _FALLBACK_EXCEPTIONS as error:
             last_error = error
+            elapsed = round(time.perf_counter() - t0, 2)
             logger.warning(
-                "Model utama gagal (%s). Beralih ke backup: %s",
+                "Model utama gagal/lambat (%s setelah %.2fs, batas %.1fs). Beralih ke backup: %s",
                 type(error).__name__,
+                elapsed,
+                effective_timeout,
                 BACKUP_MODEL,
             )
             break
 
-    if BACKUP_MODEL and BACKUP_MODEL != MODEL:
+    if has_backup_provider():
         logger.warning(
             "Beralih ke backup model: %s (sebab: %s)",
             BACKUP_MODEL,
             type(last_error).__name__ if last_error else "unknown",
         )
-        content = await _request_model_async(prompt, system_prompt, BACKUP_MODEL)
+        content = await asyncio.wait_for(
+            _request_model_async(
+                prompt,
+                system_prompt,
+                BACKUP_MODEL,
+                use_backup_client=True,
+            ),
+            timeout=effective_timeout,
+        )
         return content, BACKUP_MODEL
 
     raise last_error or RuntimeError("Gagal memanggil LLM.")

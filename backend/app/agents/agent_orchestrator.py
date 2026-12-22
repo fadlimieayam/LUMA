@@ -84,6 +84,14 @@ def _normalize_evaluation(raw_eval: dict[str, Any], injection_findings: list[str
             "Terdeteksi upaya prompt-injection di dalam teks CV (diabaikan saat evaluasi).",
         )
 
+    risk_notes = str(raw_eval.get("risk_notes") or "").strip()
+    if not risk_notes and weaknesses:
+        risk_notes = "; ".join(str(w).strip() for w in weaknesses[:2] if str(w).strip())
+    elif injection_findings and "prompt-injection" not in risk_notes.lower():
+        risk_notes = (
+            f"Terdeteksi upaya prompt-injection di teks CV. {risk_notes}".strip()
+        )
+
     recommendation = raw_eval.get("recommendation", "Consider")
     if injection_findings:
         recommendation = "Not Recommended"
@@ -108,10 +116,75 @@ def _normalize_evaluation(raw_eval: dict[str, Any], injection_findings: list[str
         "total_score": total_score,
         "strengths": list(raw_eval.get("strengths") or []),
         "weaknesses": weaknesses,
+        "risk_notes": risk_notes,
+        "rejection_reason": raw_eval.get("rejection_reason"),
         "recommendation": recommendation,
         "prompt_injection_detected": bool(injection_findings),
         "injection_snippets": injection_findings[:3],
     }
+
+
+def _enrich_rank_risk_and_rejection(
+    ranked: list[dict[str, Any]],
+    top_k: int,
+) -> None:
+    """Menambahkan Catatan Risiko (rank 4–5 / batas bawah Top N) & Alasan Tidak Lolos (> Top N)."""
+    if not ranked:
+        return
+
+    top1_score = ranked[0]["total_score"]
+    cutoff_idx = min(top_k, len(ranked)) - 1
+    cutoff_score = ranked[cutoff_idx]["total_score"] if cutoff_idx >= 0 else 0
+
+    for item in ranked:
+        rank = item["rank"]
+        ev = item["evaluation"]
+        score = item["total_score"]
+        weaknesses = ev.get("weaknesses") or []
+        main_gap = weaknesses[0] if weaknesses else ""
+
+        base_risk = str(ev.get("risk_notes") or "").strip()
+        notes: list[str] = [base_risk] if base_risk else []
+
+        if rank > top_k:
+            gap_to_top = max(0, cutoff_score - score)
+            if ev.get("prompt_injection_detected"):
+                rejection = (
+                    f"Tidak lolos Top {top_k} (peringkat #{rank}): terdeteksi upaya "
+                    "prompt-injection di teks CV dan tidak memenuhi rubrik utama."
+                )
+            elif main_gap:
+                rejection = (
+                    f"Tidak lolos Top {top_k} (peringkat #{rank}, skor {score}/100, "
+                    f"selisih {gap_to_top} poin dari batas Top {top_k}): {main_gap}"
+                )
+            else:
+                rejection = (
+                    f"Tidak lolos Top {top_k} (peringkat #{rank}, skor {score}/100): "
+                    f"skor di bawah batas Top {top_k} ({cutoff_score}/100)."
+                )
+            ev["rejection_reason"] = rejection
+            if rejection not in notes:
+                notes.append(rejection)
+        elif rank >= 4:
+            gap_to_first = max(0, top1_score - score)
+            border_note = (
+                f"Catatan risiko peringkat #{rank}: selisih {gap_to_first} poin dari peringkat #1"
+            )
+            if not item.get("github_verified"):
+                border_note += "; portofolio GitHub belum terverifikasi"
+            if main_gap:
+                border_note += f"; perhatian: {main_gap}"
+            if border_note not in notes:
+                notes.append(border_note)
+            ev["rejection_reason"] = None
+        else:
+            ev["rejection_reason"] = None
+
+        final_risk = " | ".join(n for n in notes if n)
+        ev["risk_notes"] = final_risk
+        item["risk_notes"] = final_risk
+        item["rejection_reason"] = ev["rejection_reason"]
 
 
 def _extract_github_username(github_url: str | None) -> str | None:
@@ -575,9 +648,12 @@ async def run_batch_candidates_async(
     for idx, item in enumerate(ranked, start=1):
         item["rank"] = idx
         item["is_top_5"] = idx <= top_k
+        item["is_top_n"] = idx <= top_k
         item["status"] = "PENDING_APPROVAL" if idx <= top_k else "EVALUATED"
         if idx <= top_k and idx - 1 < len(slots):
             item["suggested_slot"] = slots[idx - 1]
+
+    _enrich_rank_risk_and_rejection(ranked, top_k=top_k)
 
     top_candidates = ranked[:top_k]
     elapsed_sec = round(time.perf_counter() - t_start, 2)

@@ -64,10 +64,12 @@ Berikan hasil dalam format JSON valid berikut:
     "total_score": 0,
     "strengths": [],
     "weaknesses": [],
+    "risk_notes": "Catatan risiko atau alasan kekurangan utama kandidat dalam Bahasa Indonesia",
     "recommendation": "Recommended / Consider / Not Recommended"
 }
 
 Pastikan total_score merupakan penjumlahan ketiga kategori.
+Tulis seluruh ringkasan, alasan, dan risk_notes dalam Bahasa Indonesia yang ringkas & profesional.
 Jangan memasukkan Markdown di luar JSON.
 """
 

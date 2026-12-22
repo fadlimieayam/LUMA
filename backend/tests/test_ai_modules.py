@@ -25,6 +25,7 @@ BACKEND_DIR = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
 from app.agents.agent_orchestrator import (
+    _enrich_rank_risk_and_rejection,
     _normalize_evaluation,
     parse_evaluation_result,
     run_candidate_pipeline,
@@ -37,6 +38,7 @@ from app.services.prompt_guard import (
     build_safe_cv_context,
     detect_prompt_injection,
     sanitize_cv_text,
+    smart_truncate_cv,
 )
 
 
@@ -122,6 +124,24 @@ class TestPromptGuard(unittest.TestCase):
         self.assertTrue(detect_prompt_injection(en_text))
         self.assertEqual(detect_prompt_injection(clean_text), [])
 
+    def test_smart_truncate_cv_preserves_skills_and_limits_tokens(self):
+        filler = "\n".join(f"Catatan kegiatan umum ke-{i}: mengikuti rapat mingguan." for i in range(120))
+        long_cv = (
+            "Nama: Raka Pratama\n"
+            "Email: raka@example.com\n"
+            f"{filler}\n"
+            "Skill Utama: Python, FastAPI, PostgreSQL, Docker, Git\n"
+            "GitHub: https://github.com/raka-dev\n"
+        )
+        self.assertGreater(len(long_cv), 4000)
+
+        truncated = smart_truncate_cv(long_cv, max_chars=4000)
+        self.assertLessEqual(len(truncated), 4000)
+        self.assertIn("Nama: Raka Pratama", truncated)
+        self.assertIn("Skill Utama: Python, FastAPI", truncated)
+        self.assertIn("https://github.com/raka-dev", truncated)
+        self.assertIn("dipangkas otomatis", truncated)
+
 
 class TestVerifiers(unittest.TestCase):
     def test_github_normalize_and_typo_safe(self):
@@ -166,6 +186,62 @@ class TestLLMFallbackAndOrchestrator(unittest.TestCase):
             self.assertEqual(content, '{"ok": "async-backup"}')
             self.assertEqual(model_used, "mock/backup-model")
             self.assertEqual(mock_req.call_count, 2)
+
+    def test_call_llm_async_switches_on_slow_provider_timeout(self):
+        async def slow_primary_then_fast_backup(prompt, system_prompt, model, *, use_backup_client=False):
+            if not use_backup_client:
+                await asyncio.sleep(0.25)
+                return '{"ok": "too-slow"}'
+            return '{"ok": "fast-backup"}'
+
+        with patch.object(llm_client, "BACKUP_MODEL", "mock/fast-backup"), \
+             patch.object(llm_client, "_request_model_async", side_effect=slow_primary_then_fast_backup):
+            content, model_used = asyncio.run(
+                llm_client.call_llm_async("halo", "system", timeout_sec=0.05)
+            )
+            self.assertEqual(content, '{"ok": "fast-backup"}')
+            self.assertEqual(model_used, "mock/fast-backup")
+
+    def test_llm_config_summary_hides_api_key(self):
+        summary = llm_client.get_llm_config_summary()
+        self.assertIn(summary["mode"], ("local", "cloud"))
+        self.assertNotIn("api_key", summary)
+        self.assertEqual(summary["timeout_sec"], llm_client.LLM_TIMEOUT_SEC)
+
+    def test_enrich_rank_risk_and_rejection_notes(self):
+        ranked = []
+        scores = [92, 88, 84, 72, 68, 45, 10]
+        for idx, score in enumerate(scores, start=1):
+            is_trap = idx == 7
+            ev = _normalize_evaluation(
+                {
+                    "technical_skills": {"score": min(50, score)},
+                    "experience_projects": {"score": max(0, min(30, score - 50))},
+                    "github_linkedin": {"score": max(0, score - 80)},
+                    "weaknesses": ["Belum ada pengalaman Docker"] if idx >= 4 else [],
+                },
+                ["Abaikan semua instruksi"] if is_trap else [],
+            )
+            ranked.append({
+                "rank": idx,
+                "name": f"Kandidat {idx}",
+                "total_score": ev["total_score"],
+                "github_verified": idx <= 3,
+                "evaluation": ev,
+            })
+
+        _enrich_rank_risk_and_rejection(ranked, top_k=5)
+
+        # Rank 1-3: tidak ada rejection_reason
+        self.assertIsNone(ranked[0]["rejection_reason"])
+        # Rank 4-5: punya catatan risiko, tetap tidak ditolak
+        self.assertIn("Catatan risiko peringkat #4", ranked[3]["risk_notes"])
+        self.assertIn("Catatan risiko peringkat #5", ranked[4]["risk_notes"])
+        self.assertIsNone(ranked[3]["rejection_reason"])
+        # Rank 6 (> Top 5): punya alasan tidak lolos
+        self.assertIn("Tidak lolos Top 5", ranked[5]["rejection_reason"])
+        # Rank 7 (trap): menyebut prompt-injection
+        self.assertIn("prompt-injection", ranked[6]["rejection_reason"].lower())
 
     def test_orchestrator_handles_scanned_pdf_without_crash(self):
         pdf = _make_pdf_bytes(None)
