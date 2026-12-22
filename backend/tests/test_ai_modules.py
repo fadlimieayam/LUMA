@@ -13,6 +13,8 @@ Menguji:
 from __future__ import annotations
 
 import asyncio
+import json
+import logging
 import pathlib
 import sys
 import unittest
@@ -28,9 +30,11 @@ from app.agents.agent_orchestrator import (
     _enrich_rank_risk_and_rejection,
     _normalize_evaluation,
     parse_evaluation_result,
+    run_batch_candidates_async,
     run_candidate_pipeline,
 )
 from app.services import llm_client
+from app.services.cv_evaluator import CV_EVALUATOR_SYSTEM_PROMPT
 from app.services.cv_parser import parse_cv
 from app.services.github_checker import check_github_profile, normalize_github_username
 from app.services.linkedin_checker import verify_linkedin_url
@@ -242,6 +246,92 @@ class TestLLMFallbackAndOrchestrator(unittest.TestCase):
         self.assertIn("Tidak lolos Top 5", ranked[5]["rejection_reason"])
         # Rank 7 (trap): menyebut prompt-injection
         self.assertIn("prompt-injection", ranked[6]["rejection_reason"].lower())
+
+    def test_production_logging_and_low_temperature(self):
+        self.assertLessEqual(llm_client.LLM_TEMPERATURE, 0.2)
+        self.assertEqual(logging.getLogger("httpx").level, logging.WARNING)
+        self.assertEqual(logging.getLogger("openai").level, logging.WARNING)
+
+    def test_evaluator_prompt_enforces_indonesian_and_multi_role(self):
+        prompt_lower = CV_EVALUATOR_SYSTEM_PROMPT.lower()
+        self.assertIn("bahasa indonesia", prompt_lower)
+        self.assertIn("admin keuangan", prompt_lower)
+        self.assertIn("ui designer", prompt_lower)
+
+    def test_multi_role_scenarios_and_3x_consistency_stress_test(self):
+        """Uji adaptivitas 3 posisi berbeda UMKM & konsistensi peringkat 3x berturut-turut."""
+        candidates = [
+            {
+                "id": 1,
+                "name": "Andi Frontend",
+                "email": "andi@example.com",
+                "raw_text": "Andi Frontend. Pengalaman 2 tahun React, TypeScript, Next.js, Tailwind CSS, REST API.",
+            },
+            {
+                "id": 2,
+                "name": "Maya Keuangan",
+                "email": "maya@example.com",
+                "raw_text": "Maya Keuangan. Pengalaman 2 tahun Akuntansi, Microsoft Excel, Accurate, Pajak, rekonsiliasi bank.",
+            },
+            {
+                "id": 3,
+                "name": "Citra Desainer",
+                "email": "citra@example.com",
+                "raw_text": "Citra Desainer. Pengalaman 2 tahun UI/UX Design, Figma, Design System, Prototyping, Behance.",
+            },
+        ]
+
+        scenarios = [
+            ("Frontend Developer: React, TypeScript, Next.js", "Andi Frontend"),
+            ("Admin Keuangan: Akuntansi, Excel, Accurate, Pajak", "Maya Keuangan"),
+            ("UI Designer: Figma, UI/UX Design, Prototyping", "Citra Desainer"),
+        ]
+
+        async def mock_eval(cv_text: str, job_desc: str) -> tuple[str, str]:
+            job_l, cv_l = job_desc.lower(), cv_text.lower()
+            matched = (
+                ("react" in job_l and "react" in cv_l)
+                or ("akuntansi" in job_l and "akuntansi" in cv_l)
+                or ("figma" in job_l and "figma" in cv_l)
+            )
+            payload = {
+                "candidate_summary": "Kandidat sesuai kriteria." if matched else "Keahlian kurang sesuai posisi.",
+                "technical_skills": {"score": 45 if matched else 10, "reason": "Berdasarkan bukti CV."},
+                "experience_projects": {"score": 25 if matched else 8, "reason": "Pengalaman relevan." if matched else "Pengalaman berbeda bidang."},
+                "github_linkedin": {"score": 15 if matched else 5, "reason": "Portofolio memadai." if matched else "Portofolio terbatas."},
+                "strengths": ["Keahlian inti cocok"] if matched else [],
+                "weaknesses": [] if matched else ["Bidang keahlian tidak sesuai lowongan"],
+                "risk_notes": "Siap wawancara." if matched else "Risiko ketidaksesuaian kompetensi inti.",
+                "recommendation": "Recommended" if matched else "Not Recommended",
+            }
+            return json.dumps(payload, ensure_ascii=False), "mock/consistent-model"
+
+        with patch("app.agents.agent_orchestrator.evaluate_cv_async", side_effect=mock_eval):
+            for job_desc, expected_winner in scenarios:
+                runs = [
+                    asyncio.run(
+                        run_batch_candidates_async(
+                            candidates,
+                            job_desc,
+                            top_k=2,
+                            verify_external=False,
+                        )
+                    )
+                    for _ in range(3)
+                ]
+                # Pastikan pemenang #1 tepat untuk setiap skenario lowongan
+                for run in runs:
+                    self.assertEqual(run["status"], "PENDING_APPROVAL")
+                    self.assertEqual(run["ranked_candidates"][0]["name"], expected_winner)
+                    self.assertIn("Tidak lolos Top 2", run["ranked_candidates"][2]["rejection_reason"])
+
+                # Pastikan 3x berturut-turut menghasilkan urutan & skor 100% konsisten
+                signatures = [
+                    [(c["name"], c["total_score"]) for c in run["ranked_candidates"]]
+                    for run in runs
+                ]
+                self.assertEqual(signatures[0], signatures[1])
+                self.assertEqual(signatures[1], signatures[2])
 
     def test_orchestrator_handles_scanned_pdf_without_crash(self):
         pdf = _make_pdf_bytes(None)

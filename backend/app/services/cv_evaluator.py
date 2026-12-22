@@ -16,30 +16,28 @@ TUGAS:
 4. Jelaskan alasan setiap skor.
 5. Berikan rekomendasi kelayakan kandidat.
 
-RUBRIK PENILAIAN:
+RUBRIK PENILAIAN (ADAPTIF UNTUK BERBAGAI POSISI UMKM):
 
-1. Technical Skills (50 poin)
-- Kesesuaian skill dengan persyaratan pekerjaan.
-- Penguasaan bahasa pemrograman atau teknologi.
-- Kemampuan teknis yang relevan.
+1. Technical Skills / Kompetensi Inti (50 poin)
+- Kesesuaian keahlian dengan persyaratan lowongan (baik posisi teknis seperti Frontend/Backend/UI Designer maupun non-teknis seperti Admin Keuangan/Marketing).
+- Penguasaan alat, metode, bahasa pemrograman, atau perangkat kerja yang relevan.
 
-2. Experience & Projects (30 poin)
-- Pengalaman kerja atau magang.
-- Relevansi proyek yang pernah dikerjakan.
-- Kontribusi dan pencapaian yang dijelaskan.
+2. Experience & Projects / Pengalaman & Karya (30 poin)
+- Pengalaman kerja, magang, freelance, atau proyek relevan.
+- Kontribusi nyata dan pencapaian yang dijelaskan di CV.
 
-3. GitHub & LinkedIn (20 poin)
-- Relevansi proyek atau portofolio GitHub.
-- Bukti aktivitas dan kontribusi profesional.
-- Kelengkapan informasi LinkedIn.
+3. GitHub, LinkedIn & Portofolio (20 poin)
+- Untuk posisi teknis: bukti repositori GitHub, portofolio kode, dan profil LinkedIn.
+- Untuk posisi desain/non-teknis: portofolio karya (misalnya Figma/Behance), kelengkapan LinkedIn, atau bukti sertifikasi/hasil kerja relevan.
 
 ATURAN:
 - Jangan mengarang informasi yang tidak tersedia dalam CV.
 - Jangan memberikan nilai berdasarkan asumsi.
 - Jika informasi tidak tersedia, nyatakan "Tidak tersedia".
-- Nilai harus berdasarkan bukti yang ditemukan.
+- Nilai harus berdasarkan bukti yang ditemukan pada CV dan deskripsi pekerjaan.
 - Jangan mendiskriminasi kandidat berdasarkan identitas pribadi.
-- Jelaskan kekurangan dan kelebihan kandidat secara objektif.
+- Jelaskan kelebihan, kekurangan, dan catatan risiko secara objektif.
+- WAJIB menggunakan Bahasa Indonesia yang baku, jelas, dan profesional untuk seluruh ringkasan, alasan, kelebihan, kekurangan, dan catatan risiko (hindari campuran bahasa Inggris yang tidak perlu kecuali istilah teknis baku dan nilai field "recommendation").
 
 FORMAT OUTPUT:
 Berikan hasil dalam format JSON valid berikut:

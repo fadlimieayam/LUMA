@@ -25,9 +25,11 @@ from openai import (
     RateLimitError,
 )
 
-# Logging
-logging.basicConfig(level=logging.INFO)
+# Logging: jaga log produksi tetap bersih (hanya warning/error penting)
 logger = logging.getLogger(__name__)
+if os.getenv("LLM_DEBUG_LOGS", "0").strip() not in ("1", "true", "TRUE"):
+    for _noisy in ("httpx", "httpx2", "httpcore", "openai"):
+        logging.getLogger(_noisy).setLevel(logging.WARNING)
 
 # Load .env lokal jika ada; env var sistem/Render selalu diprioritaskan (override=False)
 ENV_PATH = Path(__file__).resolve().parents[3] / ".env"
@@ -55,6 +57,7 @@ BACKUP_MODEL = (
 
 LLM_TIMEOUT_SEC = float(os.getenv("LLM_TIMEOUT_SEC", "15"))
 LLM_MAX_OUTPUT_TOKENS = int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "700"))
+LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.1"))
 
 if not API_KEY:
     raise ValueError("OPENAI_API_KEY atau LLM_API_KEY tidak ditemukan!")
@@ -121,6 +124,7 @@ def get_llm_config_summary() -> dict[str, object]:
         "separate_backup_provider": BACKUP_BASE_URL != BASE_URL,
         "timeout_sec": LLM_TIMEOUT_SEC,
         "max_output_tokens": LLM_MAX_OUTPUT_TOKENS,
+        "temperature": LLM_TEMPERATURE,
     }
 
 
@@ -139,7 +143,7 @@ def _request_model(
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
         ],
-        temperature=0.2,
+        temperature=LLM_TEMPERATURE,
         max_tokens=LLM_MAX_OUTPUT_TOKENS,
     )
 
@@ -161,7 +165,7 @@ async def _request_model_async(
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
         ],
-        temperature=0.2,
+        temperature=LLM_TEMPERATURE,
         max_tokens=LLM_MAX_OUTPUT_TOKENS,
     )
 
@@ -175,7 +179,7 @@ def call_llm(
     """Memanggil model utama dan otomatis beralih ke backup jika limit/lambat (>15s)."""
     t0 = time.perf_counter()
     try:
-        logger.info("Menggunakan model utama: %s", MODEL)
+        logger.debug("Menggunakan model utama: %s", MODEL)
         return _request_model(prompt, system_prompt, MODEL)
 
     except _FALLBACK_EXCEPTIONS as error:
@@ -214,7 +218,7 @@ async def call_llm_async(
     for attempt in range(max_rate_retries + 1):
         t0 = time.perf_counter()
         try:
-            logger.info("Async call menggunakan model utama: %s", MODEL)
+            logger.debug("Async call menggunakan model utama: %s", MODEL)
             content = await asyncio.wait_for(
                 _request_model_async(prompt, system_prompt, MODEL),
                 timeout=effective_timeout,
