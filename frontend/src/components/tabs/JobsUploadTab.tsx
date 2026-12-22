@@ -10,7 +10,8 @@ interface JobsUploadTabProps {
   onAddFiles: (files: FileList) => void;
   onRemoveCv: (id: string) => void;
   onLoadSyntheticCvs: () => void;
-  onRunAgent: () => void;
+  onRunAgent: (jobOverride: JobPosting) => void;
+  isSubmitting?: boolean;
 }
 
 export function JobsUploadTab({
@@ -21,6 +22,7 @@ export function JobsUploadTab({
   onRemoveCv,
   onLoadSyntheticCvs,
   onRunAgent,
+  isSubmitting = false,
 }: JobsUploadTabProps) {
   const [title, setTitle] = useState(job?.title ?? "");
   const [department, setDepartment] = useState(job?.department ?? "");
@@ -112,6 +114,15 @@ export function JobsUploadTab({
       );
       return;
     }
+    const oversized = Array.from(files).filter(
+      (f) => f.size > 2 * 1024 * 1024
+    );
+    if (oversized.length > 0) {
+      setUploadError(
+        `Ukuran file melebihi batas 2 MB: ${oversized.map((f) => f.name).join(", ")}.`
+      );
+      return;
+    }
     onAddFiles(files);
   };
 
@@ -132,8 +143,9 @@ export function JobsUploadTab({
 
     // Persist latest form values before launching trace
     const clampedCount = Math.max(1, Math.min(15, Number(targetCount) || 5));
-    onSaveJob({
+    const latestJob: JobPosting = {
       id: job?.id ?? `job-${Date.now()}`,
+      backendId: job?.backendId,
       title: title.trim(),
       department: department.trim() || "Umum",
       experienceLevel: experienceLevel.trim() || "Terbuka",
@@ -144,8 +156,9 @@ export function JobsUploadTab({
         hour: "2-digit",
         minute: "2-digit",
       }),
-    });
-    onRunAgent();
+    };
+    onSaveJob(latestJob);
+    onRunAgent(latestJob);
   };
 
   return (
@@ -301,7 +314,7 @@ export function JobsUploadTab({
               htmlFor="job-description"
               className="mb-1.5 block text-xs font-semibold text-[#232C4A]"
             >
-              Catatan Evaluasi Rubrik untuk Agen
+              Catatan Kriteria untuk Agen
             </label>
             <textarea
               id="job-description"
@@ -481,10 +494,13 @@ export function JobsUploadTab({
 
         <button
           type="button"
+          disabled={isSubmitting}
           onClick={handleRunClick}
-          className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-md bg-[#232C4A] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#33395B] active:bg-[#192038]"
+          className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-md bg-[#232C4A] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#33395B] active:bg-[#192038] disabled:opacity-60"
         >
-          Jalankan Agen AI ({uploadedCvs.length} CV)
+          {isSubmitting
+            ? "Mengunggah & Menjalankan Agen AI..."
+            : `Jalankan Agen AI (${uploadedCvs.length} CV)`}
         </button>
       </section>
     </div>

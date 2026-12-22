@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { DashboardTab } from "@/types/hrd";
+import { BackendConnectionMode, DashboardTab } from "@/types/hrd";
 import { HamburgerMenuIcon, TabIcon } from "@/components/TabIcons";
 
 function ReturnArrowIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -42,6 +42,7 @@ interface SidebarProps {
   onCloseMobile: () => void;
   onCheckBackendHealth: () => void;
   checkingHealth: boolean;
+  connectionMode: BackendConnectionMode;
 }
 
 const NAV_ITEMS: {
@@ -60,6 +61,10 @@ const NAV_ITEMS: {
     id: "approval-gate",
     label: "Approval Gate",
   },
+  {
+    id: "history-audit",
+    label: "Riwayat dan Audit",
+  },
 ];
 
 export function Sidebar({
@@ -73,6 +78,7 @@ export function Sidebar({
   onCloseMobile,
   onCheckBackendHealth,
   checkingHealth,
+  connectionMode,
 }: SidebarProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -226,10 +232,16 @@ export function Sidebar({
               STATUS KONEKSI
             </p>
             <p className="mt-1 text-xs font-bold text-[#232C4A]">
-              Mode Prototipe (Data Sintetis)
+              {connectionMode === "live"
+                ? "Terhubung ke FastAPI Live"
+                : connectionMode === "checking"
+                ? "Memeriksa Server..."
+                : "Mode Demo Lokal"}
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-[#4F566F]">
-              Tanpa login. Siap disambungkan ke FastAPI Backend.
+              {connectionMode === "live"
+                ? "PostgreSQL aktif. Upload CV, AI, Meet & email berjalan live."
+                : "Tanpa login. Fallback otomatis jika server sedang offline."}
             </p>
             <button
               type="button"
@@ -289,7 +301,11 @@ export function Sidebar({
                 STATUS KONEKSI
               </p>
               <p className="mt-1 text-xs font-bold text-[#232C4A]">
-                Mode Prototipe (Data Sintetis)
+                {connectionMode === "live"
+                  ? "Terhubung ke FastAPI Live"
+                  : connectionMode === "checking"
+                  ? "Memeriksa Server..."
+                  : "Mode Demo Lokal"}
               </p>
               <button
                 type="button"

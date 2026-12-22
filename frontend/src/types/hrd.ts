@@ -1,9 +1,16 @@
-export type DashboardTab = "jobs-upload" | "agent-trace" | "approval-gate";
+export type DashboardTab =
+  | "jobs-upload"
+  | "agent-trace"
+  | "approval-gate"
+  | "history-audit";
 
 export type CandidateDecision = "pending" | "selected" | "rejected";
 
+export type BackendConnectionMode = "checking" | "live" | "offline";
+
 export interface JobPosting {
   id: string;
+  backendId?: number;
   title: string;
   department: string;
   experienceLevel: string;
@@ -15,11 +22,13 @@ export interface JobPosting {
 
 export interface UploadedCV {
   id: string;
+  backendCandidateId?: number;
   fileName: string;
   fileSize: string;
   uploadedAt: string;
-  source: "synthetic" | "local";
+  source: "synthetic" | "local" | "backend";
   status: "ready" | "parsing" | "scored";
+  file?: File;
 }
 
 export interface AgentTraceStep {
@@ -34,6 +43,7 @@ export interface AgentTraceStep {
 
 export interface CandidateEvaluation {
   id: string;
+  backendId?: number;
   initials: string;
   name: string;
   email: string;
@@ -45,16 +55,34 @@ export interface CandidateEvaluation {
   linkedinVerified: boolean;
   matchedSkills: string[];
   reasoning: string;
+  cvSnippet?: string;
   decision: CandidateDecision;
   interviewDate: string;
   interviewTime: string;
   confirmedMeetLink?: string;
+  emailStatus?: string;
 }
 
 export interface AuditLogEntry {
   id: string;
   timestamp: string;
-  action: "CONFIRMED" | "REJECTED" | "REVERTED" | "AGENT_PAUSED";
+  action: string;
   candidateName: string;
   detail: string;
+  jobTitle?: string;
+}
+
+export interface ApprovalHistoryRecord {
+  candidateId: number;
+  candidateName: string;
+  email: string | null;
+  jobId: number;
+  jobTitle: string;
+  decision: string;
+  scheduledAtWib: string | null;
+  meetLink: string | null;
+  interviewStatus: string | null;
+  emailSentAtWib: string | null;
+  decidedAtWib: string;
+  notes: string | null;
 }

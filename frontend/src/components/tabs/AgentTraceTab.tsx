@@ -8,6 +8,7 @@ interface AgentTraceTabProps {
   hasEvaluated: boolean;
   targetCandidateCount: number;
   cvCount: number;
+  loadingMessage?: string | null;
   onGoToUpload: () => void;
   onLoadAndRunDemo: () => void;
   onGoToApproval: () => void;
@@ -19,6 +20,7 @@ export function AgentTraceTab({
   hasEvaluated,
   targetCandidateCount,
   cvCount,
+  loadingMessage,
   onGoToUpload,
   onLoadAndRunDemo,
   onGoToApproval,
@@ -73,13 +75,16 @@ export function AgentTraceTab({
             KANDIDAT TERBAIK)
           </p>
           <h2 className="mt-1.5 text-base font-bold text-[#232C4A]">
-            {runningStep
+            {loadingMessage
+              ? loadingMessage
+              : runningStep
               ? `Tahap ${runningStep.stepNumber}: ${runningStep.stepName}...`
               : "Menyiapkan orkestrator agen AI..."}
           </h2>
           <p className="mt-1 text-xs text-[#4F566F]">
             Setiap tahapan dieksekusi berurutan dan akan berhenti otomatis di
-            gerbang persetujuan HRD.
+            gerbang persetujuan HRD. Pada mode cloud live, evaluasi batch AI
+            dapat memakan waktu 15 sampai 45 detik.
           </p>
         </section>
       ) : (

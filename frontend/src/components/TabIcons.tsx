@@ -99,6 +99,32 @@ export function TabIcon({ tab, className = "h-[18px] w-[18px]" }: TabIconProps) 
     );
   }
 
+  if (tab === "approval-gate") {
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        className={className}
+      >
+        <path
+          d="M12 3l7 3v5c0 4.8-3 8.6-7 10-4-1.4-7-5.2-7-10V6l7-3z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9 12.2l2 2 4-4.2"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
   return (
     <svg
       aria-hidden="true"
@@ -106,15 +132,15 @@ export function TabIcon({ tab, className = "h-[18px] w-[18px]" }: TabIconProps) 
       fill="none"
       className={className}
     >
-      <path
-        d="M12 3l7 3v5c0 4.8-3 8.6-7 10-4-1.4-7-5.2-7-10V6l7-3z"
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
         stroke="currentColor"
         strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
       <path
-        d="M9 12.2l2 2 4-4.2"
+        d="M12 7.5V12l3 2"
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
