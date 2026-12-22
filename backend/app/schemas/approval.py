@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import re
 from typing import List, Optional
 from pydantic import BaseModel, Field, model_validator
 
@@ -34,7 +35,13 @@ class ApprovalCandidateSlot(BaseModel):
             return self.selected_slot
 
         if self.interview_date and self.interview_time:
-            combined = f"{self.interview_date.strip()} {self.interview_time.strip()}"
+            time_match = re.search(r"(\d{1,2}):(\d{2})", self.interview_time.strip())
+            normalized_time = (
+                f"{int(time_match.group(1)):02d}:{time_match.group(2)}"
+                if time_match
+                else self.interview_time.strip()
+            )
+            combined = f"{self.interview_date.strip()} {normalized_time}"
             try:
                 parsed = datetime.strptime(combined, "%Y-%m-%d %H:%M")
             except ValueError as exc:

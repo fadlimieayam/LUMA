@@ -60,6 +60,12 @@ function getDefaultTimeForIndex(index: number): string {
   return `${String(hour).padStart(2, "0")}:${minute}`;
 }
 
+function extractStartTimeHHMM(rawTime: string): string {
+  const match = /(\d{1,2}):(\d{2})/.exec(rawTime || "");
+  if (!match) return rawTime.trim();
+  return `${match[1].padStart(2, "0")}:${match[2]}`;
+}
+
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<DashboardTab>("jobs-upload");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -608,8 +614,8 @@ export default function DashboardPage() {
           job_id: job.backendId,
           approvals: chosen.map((c) => ({
             candidate_id: c.backendId as number,
-            interview_date: c.interviewDate,
-            interview_time: c.interviewTime,
+            interview_date: c.interviewDate.trim(),
+            interview_time: extractStartTimeHHMM(c.interviewTime),
             ...(emailOverride ? { email_override: emailOverride } : {}),
           })),
         });
