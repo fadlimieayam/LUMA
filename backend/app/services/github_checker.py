@@ -55,7 +55,8 @@ def check_github_profile(username: str) -> dict:
         "Accept": "application/vnd.github+json",
         "User-Agent": "LUMA-Recruitment-Agent",
     }
-    if token := os.getenv("GITHUB_TOKEN"):
+    token = (os.getenv("GITHUB_TOKEN") or "").strip()
+    if token and not any(p in token.lower() for p in ("your_", "placeholder", "isi_")):
         headers["Authorization"] = f"Bearer {token}"
 
     try:
@@ -64,6 +65,14 @@ def check_github_profile(username: str) -> dict:
             headers=headers,
             timeout=10,
         )
+        # Jika token tidak valid / kedaluwarsa (401), fallback otomatis tanpa token
+        if response.status_code == 401 and "Authorization" in headers:
+            headers.pop("Authorization", None)
+            response = requests.get(
+                f"{GITHUB_API}/users/{clean_username}",
+                headers=headers,
+                timeout=10,
+            )
     except requests.RequestException as exc:
         return {
             "success": False,
