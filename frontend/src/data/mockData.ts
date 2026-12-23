@@ -126,7 +126,7 @@ export const SYNTHETIC_CANDIDATES: CandidateEvaluation[] = [
     matchedSkills: ["Next.js", "React", "TypeScript", "Tailwind CSS", "REST API"],
     reasoning:
       "[Alasan AI Sintetis] Seluruh skill wajib terpenuhi dengan 3 proyek portofolio Next.js App Router aktif di GitHub serta pengalaman integrasi API.",
-    decision: "selected",
+    decision: "pending",
     interviewDate: "2026-12-18",
     interviewTime: "09:00 - 09:45 WIB",
   },
@@ -144,7 +144,7 @@ export const SYNTHETIC_CANDIDATES: CandidateEvaluation[] = [
     matchedSkills: ["Next.js", "React", "Tailwind CSS", "REST API"],
     reasoning:
       "[Alasan AI Sintetis] Kuat pada komponen antarmuka responsif dan integrasi REST API. Pengalaman TypeScript masih tingkat dasar.",
-    decision: "selected",
+    decision: "pending",
     interviewDate: "2026-12-18",
     interviewTime: "10:30 - 11:15 WIB",
   },
@@ -162,7 +162,7 @@ export const SYNTHETIC_CANDIDATES: CandidateEvaluation[] = [
     matchedSkills: ["React", "TypeScript", "REST API"],
     reasoning:
       "[Alasan AI Sintetis] Berpengalaman fullstack dengan React dan FastAPI. Belum mencantumkan Next.js secara eksplisit namun adaptif.",
-    decision: "selected",
+    decision: "pending",
     interviewDate: "2026-12-18",
     interviewTime: "13:30 - 14:15 WIB",
   },

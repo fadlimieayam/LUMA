@@ -365,7 +365,7 @@ export default function DashboardPage() {
         matchedSkills: activeJob.requiredSkills,
         reasoning:
           c.summary || "Evaluasi AI selesai. Silakan tinjau detail kandidat.",
-        decision: idx === 0 ? "selected" : "pending",
+        decision: "pending",
         interviewDate: defaultDate,
         interviewTime: getDefaultTimeForIndex(idx),
       }));
@@ -470,7 +470,7 @@ export default function DashboardPage() {
         setAgentLoadingMessage("Menyimpan kriteria lowongan ke backend...");
 
         let backendJobId = latestJob.backendId;
-        if (!backendJobId) {
+        if (!backendJobId || localFiles.length > 0) {
           const createdJob = await lumaApi.createJob({
             title: latestJob.title,
             description:
