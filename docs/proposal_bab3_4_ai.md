@@ -9,21 +9,21 @@
 
 ## BAB 3. ARSITEKTUR SISTEM AI & REKAYASA TEKNIS
 
-### 3.1 Arsitektur Agen AI dan *Gateway* 9router
-LUMA dirancang sebagai agen rekrutmen otonom berbasis *tool calling* yang memisahkan secara tegas antara **tahap analisis otomatis** dan **tahap eksekusi keputusan oleh manusia (*Human-in-the-Loop*)**. Agar sistem tetap andal tanpa biaya berlangganan API berbayar, seluruh pemanggilan *Large Language Model* (LLM) diarahkan melalui *gateway* **9router** yang kompatibel dengan *OpenAI SDK*.
+### 3.1 Arsitektur Agen AI dan *Auto-Fallback* Groq Free API
+LUMA dirancang sebagai agen rekrutmen otonom berbasis *tool calling* yang memisahkan secara tegas antara **tahap analisis otomatis** dan **tahap eksekusi keputusan oleh manusia (*Human-in-the-Loop*)**. Agar sistem tetap cepat dan andal tanpa biaya berlangganan API berbayar, seluruh pemanggilan *Large Language Model* (LLM) diarahkan ke **Groq Free API** (`https://api.groq.com/openai/v1`) yang kompatibel dengan *OpenAI SDK*.
 
 ```mermaid
 flowchart LR
     A["Input 15 CV (PDF/TXT)<br/>+ Kriteria Bebas HRD"] --> B["cv_parser.py<br/>Ekstraksi PyMuPDF + Edge-Case Guard"]
     B --> C["prompt_guard.py<br/>Sanitasi & Pemangkasan <= 4000 Karakter"]
     C --> D["Verifier Tools<br/>GitHub REST API & Cek LinkedIn"]
-    D --> E["9router Gateway<br/>Primary -> Auto-Fallback (429 / >15s)"]
+    D --> E["Groq Free API (OpenAI SDK)<br/>Primary -> Auto-Fallback (429 / >15s)"]
     E --> F["agent_orchestrator.py<br/>Skor Rubrik 0–100 + Catatan Risiko"]
     F --> G["STOP: PENDING_APPROVAL<br/>Approval Gate (Human-in-the-Loop)"]
 ```
 
 Mekanisme ketahanan (*resilience*) yang diterapkan pada `llm_client.py` meliputi:
-1. ***Auto-Fallback* Multi-Model**: Model utama (`gemini/gemini-3.5-flash-lite`) digunakan untuk evaluasi cepat dan hemat token. Jika terjadi *rate-limit* (`HTTP 429`), gangguan koneksi, atau waktu tunggu melewati batas **15 detik** (*timeout guard*), sistem secara otomatis mengalihkan permintaan ke model/penyedia cadangan (`LLM_BACKUP_MODEL` / `LLM_BACKUP_BASE_URL` seperti Gemini 3.7 Flash, Groq, atau OpenRouter `:free`).
+1. ***Auto-Fallback* Multi-Model**: Model utama (`qwen/qwen3.8-27b`) digunakan untuk evaluasi cepat dan hemat token. Jika terjadi *rate-limit* (`HTTP 429`), gangguan koneksi, atau waktu tunggu melewati batas **15 detik** (*timeout guard*), sistem secara otomatis mengalihkan permintaan ke model/penyedia cadangan (`LLM_BACKUP_MODEL` seperti `openai/gpt-oss-120b` atau penyedia lain melalui `LLM_BACKUP_BASE_URL`).
 2. **Efisiensi Token & Konsistensi Skor**: Teks CV yang melebihi 4.000 karakter dipangkas secara cerdas (*smart truncation*) dengan tetap mempertahankan baris identitas, keahlian, pengalaman, proyek, dan tautan portofolio. Parameter *temperature* ditetapkan rendah (`0,1`) serta batas *output* (`max_tokens = 700`) agar skor tetap konsisten saat dijalankan berulang dan kuota gratis bertahan sepanjang masa penjurian.
 
 ---
@@ -42,7 +42,7 @@ Untuk memproses 15 CV secara cepat tanpa melanggar batas permintaan API gratis, 
    - **Portofolio, GitHub & LinkedIn**: maksimal 20 poin.
    Untuk meningkatkan transparansi bagi HRD, kandidat pada peringkat **4–5** otomatis dilengkapi **Catatan Risiko**, sedangkan kandidat di luar **Top N** dilengkapi **Alasan Tidak Lolos** secara objektif dalam Bahasa Indonesia baku.
 
-### 4.2 Cuplikan Kode Ringkas (*Timeout Guard* & *Auto-Fallback* 9router)
+### 4.2 Cuplikan Kode Ringkas (*Timeout Guard* & *Auto-Fallback* LLM)
 *(Format di dokumen Proposal: **Courier New 10 pt**, 9 baris)*
 
 ```python

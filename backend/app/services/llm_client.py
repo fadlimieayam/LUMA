@@ -1,10 +1,10 @@
-"""Klien LLM untuk LUMA via gateway 9router atau endpoint cloud OpenAI-compatible.
+"""Klien LLM untuk LUMA via Groq Free API (OpenAI-compatible SDK).
 
-Mendukung mode lokal (`http://localhost:20128/v1`) maupun produksi cloud (Render)
-melalui environment variables yang fleksibel:
-- Primary: `LLM_BASE_URL` / `OPENAI_BASE_URL`, `LLM_API_KEY` / `OPENAI_API_KEY`, `LLM_MODEL`
+Mendukung mode lokal maupun produksi cloud (Vercel/Render) melalui environment variables:
+- Primary: `LLM_BASE_URL` / `OPENAI_BASE_URL` (default `https://api.groq.com/openai/v1`),
+  `LLM_API_KEY` / `OPENAI_API_KEY`, `LLM_MODEL` (default `qwen/qwen3.8-27b`)
 - Backup (opsional provider terpisah di cloud): `LLM_BACKUP_BASE_URL`,
-  `LLM_BACKUP_API_KEY`, `LLM_BACKUP_MODEL`
+  `LLM_BACKUP_API_KEY`, `LLM_BACKUP_MODEL` (default `openai/gpt-oss-120b`)
 - Timeout & hemat token: `LLM_TIMEOUT_SEC` (default 15 detik),
   `LLM_MAX_OUTPUT_TOKENS` (default 700 token)
 """
@@ -39,20 +39,20 @@ if ENV_PATH.exists():
 BASE_URL = (
     os.getenv("LLM_BASE_URL")
     or os.getenv("OPENAI_BASE_URL")
-    or "http://localhost:20128/v1"
+    or "https://api.groq.com/openai/v1"
 ).strip()
 API_KEY = (
     os.getenv("LLM_API_KEY")
     or os.getenv("OPENAI_API_KEY")
     or ""
 ).strip()
-MODEL = (os.getenv("LLM_MODEL") or "gemini/gemini-3.5-flash-lite").strip()
+MODEL = (os.getenv("LLM_MODEL") or "qwen/qwen3.8-27b").strip()
 
 BACKUP_BASE_URL = (os.getenv("LLM_BACKUP_BASE_URL") or BASE_URL).strip()
 BACKUP_API_KEY = (os.getenv("LLM_BACKUP_API_KEY") or API_KEY).strip()
 BACKUP_MODEL = (
     os.getenv("LLM_BACKUP_MODEL")
-    or "gemini/gemini-3.7-flash"
+    or "openai/gpt-oss-120b"
 ).strip()
 
 LLM_TIMEOUT_SEC = float(os.getenv("LLM_TIMEOUT_SEC", "15"))

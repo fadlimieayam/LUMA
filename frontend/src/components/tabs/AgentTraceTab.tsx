@@ -119,7 +119,7 @@ export function AgentTraceTab({
             id="trace-rail-heading"
             className="text-base font-bold text-[#232C4A]"
           >
-            Urutan Proses Otonomi Agen AI (9router)
+            Urutan Proses Otonomi Agen AI (Groq Free API)
           </h2>
           <code className="rounded bg-[#ECEEF6] px-2 py-1 font-mono text-[11px] font-medium text-[#232C4A]">
             POST /api/agent/run/&#123;job_id&#125;

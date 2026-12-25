@@ -10,7 +10,7 @@
 ---
 
 ## Pembagian Peran Saat Rekaman
-- **Anggota 1 (Presenter / Narator)**: Membacakan alur narasi & menjelaskan cara kerja 9router, Tool Calling, Anti Prompt-Injection, dan HITL.
+- **Anggota 1 (Presenter / Narator)**: Membacakan alur narasi & menjelaskan cara kerja Groq Free API + Auto-Fallback, Tool Calling, Anti Prompt-Injection, dan HITL.
 - **Anggota 3 (Operator Layar)**: Mengoperasikan klik di browser dengan tempo tenang & menyorot bagian Approval Gate dengan jelas.
 - **Anggota 2 (Monitor Server & Tab Bukti)**: Memastikan database demo bersih sebelum take, memantau log Render/backend, dan menyiapkan tab inbox email uji coba.
 - **Anggota 4 (Stopwatch & QA)**: Memegang stopwatch dan memberi tanda senyap pada **01:00**, **01:45**, dan **02:00**.
@@ -30,7 +30,7 @@
   2. Klik tombol **"Coba Demo Cepat (15 CV Sintetis)"** (menunjukkan 1 lowongan + 15 CV fiktif termuat instan, termasuk 1 CV jebakan *prompt-injection*).
   3. Klik **"Jalankan Agen Rekrutmen"** dan pindah ke tab **Live Agent Trace**.
 - **Narasi**:
-  > "Kita langsung coba dengan 1 klik *Demo Cepat* berisi 15 CV sintetis. Begitu agen dijalankan, *Live Agent Trace* menampilkan langkah nyata *tool calling* secara paralel: PyMuPDF mengekstrak teks dan tautan dari CV, *Prompt Guard* menyaring upaya *prompt-injection* dan memangkas teks untuk hemat token, lalu agen memverifikasi profil GitHub serta LinkedIn. Seluruh penilaian rubrik 0 sampai 100 berjalan melalui *gateway* **9router** dengan *auto-fallback* otomatis jika terjadi limit 429 atau latensi di atas 15 detik."
+  > "Kita langsung coba dengan 1 klik *Demo Cepat* berisi 15 CV sintetis. Begitu agen dijalankan, *Live Agent Trace* menampilkan langkah nyata *tool calling* secara paralel: PyMuPDF mengekstrak teks dan tautan dari CV, *Prompt Guard* menyaring upaya *prompt-injection* dan memangkas teks untuk hemat token, lalu agen memverifikasi profil GitHub serta LinkedIn. Seluruh penilaian rubrik 0 sampai 100 berjalan melalui **Groq Free API** dengan *auto-fallback* otomatis jika terjadi limit 429 atau latensi di atas 15 detik."
 
 ### Segmen 3 — Top 5, Rubric Scoring, Catatan Risiko & Verifikasi GitHub (`0:55 – 1:35` | 40 detik)
 - **Aksi Layar**:

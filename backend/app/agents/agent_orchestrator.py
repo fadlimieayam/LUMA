@@ -1,4 +1,4 @@
-"""Orkestrator Agen AI LUMA (Anggota 1 — AI Agent & 9router Engineer).
+"""Orkestrator Agen AI LUMA (Anggota 1 — AI Agent Engineer).
 
 Hari 5 Upgrades:
 1. Optimasi kecepatan batch 15 CV via asyncio.Semaphore(3) + rate-limit guard ringan.
@@ -520,7 +520,7 @@ async def _evaluate_single_record_async(
         )
         cv_input = f"{raw_text}\n\n[INFO VERIFIKASI GITHUB]: {gh_summary}"
 
-        # 4. Rate-limit guard + evaluasi LLM via 9router
+        # 4. Rate-limit guard + evaluasi LLM via Groq Free API
         async with rate_lock:
             now = time.perf_counter()
             wait = min_interval_sec - (now - last_call_ts[0])

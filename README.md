@@ -8,7 +8,7 @@
     <img src="https://img.shields.io/badge/Tech%20League%202026-GDGoC%20IPB-1F3864?style=flat-square" alt="Tech League 2026" />
     <img src="https://img.shields.io/badge/Backend-FastAPI%20%2B%20Python%203.11+-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
     <img src="https://img.shields.io/badge/Frontend-Next.js%20%2B%20Tailwind-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
-    <img src="https://img.shields.io/badge/AI%20Gateway-9router%20(100%25%20Gratis)-2F5597?style=flat-square" alt="9router" />
+    <img src="https://img.shields.io/badge/LLM%20API-Groq%20Free%20(OpenAI%20SDK)-2F5597?style=flat-square" alt="Groq Free API" />
     <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" />
   </p>
 
@@ -27,7 +27,7 @@
 > **Tech League 2026 — GDGoC IPB University (Cabang Software Development)**  
 > Tema: *"Agentic Era: Human-AI Collaboration in the Digital Economy"*
 
-**LUMA** adalah asisten rekrutmen otonom berbasis *tool calling* dan **Human-in-the-Loop (Approval Gate)** yang membantu HRD UMKM/Startup menyaring puluhan CV (PDF/TXT) secara cepat berdasarkan **kriteria teks bebas dari HRD**, memverifikasi portofolio GitHub/LinkedIn secara otomatis, serta menerbitkan link **Google Meet unik** dan **email undangan resmi** hanya setelah HRD meninjau kandidat terpilih dan menentukan jadwal wawancara — seluruhnya menggunakan **9router** dan **100% API gratis**.
+**LUMA** adalah asisten rekrutmen otonom berbasis *tool calling* dan **Human-in-the-Loop (Approval Gate)** yang membantu HRD UMKM/Startup menyaring puluhan CV (PDF/TXT) secara cepat berdasarkan **kriteria teks bebas dari HRD**, memverifikasi portofolio GitHub/LinkedIn secara otomatis, serta menerbitkan link **Google Meet unik** dan **email undangan resmi** hanya setelah HRD meninjau kandidat terpilih dan menentukan jadwal wawancara — seluruhnya menggunakan **Groq Free API** dan **100% API gratis**.
 
 ### Tautan Penting
 
@@ -37,7 +37,7 @@
 | **Video Demonstrasi (1-Take, 90 dtk – 3 mnt)** | `[Isi URL YouTube Unlisted sebelum submit]` |
 | **Diagram Workflow (FigJam)** | [Workflow Agen Rekrutmen UMKM — Otonomi & HITL](https://www.figma.com/board/WuZTrgNxILrIXDGLQPOx05) |
 | **Dokumentasi API Backend** | [`docs/api.md`](docs/api.md) |
-| **Ringkasan Arsitektur AI & 9router** | [`docs/ai_architecture.md`](docs/ai_architecture.md) |
+| **Ringkasan Arsitektur AI & Auto-Fallback** | [`docs/ai_architecture.md`](docs/ai_architecture.md) |
 | **Deklarasi Model & Alat Bantu AI** | [`docs/ai_declaration.md`](docs/ai_declaration.md) |
 
 ---
@@ -46,7 +46,7 @@
 
 1. **Akses Langsung Tanpa Login + Demo Cepat 15 CV**  
    HRD maupun dewan juri langsung membuka Dashboard tanpa login, mengunggah banyak CV PDF/TXT sekaligus (atau klik **Coba Demo Cepat 15 CV Sintetis**), mengetik **kriteria lowongan bebas**, dan memilih jumlah kandidat **Top N**.
-2. **Alur Otonomi & Dynamic Rubric Scoring via 9router**  
+2. **Alur Otonomi & Dynamic Rubric Scoring via Groq Free API**  
    Mengekstrak teks, email, dan tautan portofolio dari PDF (`PyMuPDF`), menangani *edge case* (file kosong, PDF scan gambar, PDF rusak), mengubah kriteria HRD menjadi rubrik skor terukur (0–100), serta melindungi evaluasi dari *prompt-injection* dan keterbatasan kuota melalui *auto-fallback* `429` & *timeout guard* (`>15s`).
 3. **Verifikasi Portofolio Otomatis (Gratis)**  
    Memeriksa keaslian akun **GitHub** (jumlah repositori publik non-*fork*, bintang, bahasa utama) melalui GitHub REST API serta memvalidasi format dan keterjangkauan URL **LinkedIn** dengan fallback aman.
@@ -62,7 +62,7 @@
 ```mermaid
 flowchart LR
     A["1. Input HRD<br/>Upload CV PDF / Demo 15 CV<br/>+ Kriteria Bebas & Top N"] --> B["2. Otonomi Agen AI<br/>PyMuPDF + Prompt Guard<br/>GitHub & LinkedIn Verifier"]
-    B --> C["3. 9router Gateway<br/>Rubric Scoring 0–100<br/>Auto-Fallback 429 / >15s"]
+    B --> C["3. Groq Free API<br/>Rubric Scoring 0–100<br/>Auto-Fallback 429 / >15s"]
     C --> D["4. STOP: Approval Gate (HITL)<br/>Status PENDING_APPROVAL<br/>HRD Cek Skor & Atur Jadwal"]
     D -->|Konfirmasi HRD| E["5. Eksekusi Nyata<br/>Kunci Jadwal DB + Google Meet<br/>+ Email Brevo + Audit Log"]
 ```
@@ -77,7 +77,7 @@ Detail lengkap mekanisme *auto-fallback*, sanitasi *prompt-injection*, dan efisi
 | :--- | :--- | :--- |
 | **Frontend** | Next.js, React, Tailwind CSS | Landing Page, Dashboard HRD tanpa login, Live Agent Trace, Approval Gate & Date/Time Picker |
 | **Backend** | Python 3.11+, FastAPI, SQLAlchemy, Pydantic | REST API, CV Parser (`PyMuPDF`), Schedule Lock Service, Approval Executor |
-| **AI & LLM Gateway** | **9router** (OpenAI-compatible SDK) | Multi-provider LLM gratis (Gemini Free / Groq / OpenRouter `:free`) + auto-fallback `429` & timeout `>15s` |
+| **AI & LLM API** | **Groq Free API** (OpenAI-compatible SDK) | Model utama `qwen/qwen3.8-27b` + auto-fallback `openai/gpt-oss-120b` (`429` & timeout `>15s`) |
 | **External APIs (Gratis)** | GitHub REST API, Google Meet REST API, Brevo Free API | Verifikasi portofolio, generate link Meet unik (`POST /v2/spaces`), kirim email undangan (300/hari) |
 | **Database & Hosting** | SQLite (lokal) / Supabase PostgreSQL, Vercel, Render | Penyimpanan lowongan, evaluasi, jadwal wawancara, audit log & hosting gratis |
 
@@ -104,7 +104,7 @@ LUMA/
 
 ### Prasyarat Sistem
 - **Python** `>= 3.11` dan **Node.js** `>= 20` (`npm`)
-- **9router** aktif di lokal (`http://localhost:20128/v1`) atau endpoint cloud OpenAI-compatible gratis
+- Akun **Groq** gratis (`https://api.groq.com/openai/v1`) atau endpoint OpenAI-compatible gratis lainnya
 - Akun **Google Cloud Console** (Google Meet REST API aktif, scope `meetings.space.created`)
 - Akun **Brevo** (tier gratis 300 email/hari)
 
@@ -114,10 +114,10 @@ Salin `.env.example` menjadi `.env` di root proyek lalu isi variabel berikut:
 
 | Variabel | Wajib | Deskripsi |
 | :--- | :---: | :--- |
-| `OPENAI_BASE_URL` / `LLM_BASE_URL` | Ya | Endpoint 9router lokal (`http://localhost:20128/v1`) atau endpoint LLM cloud |
-| `OPENAI_API_KEY` / `LLM_API_KEY` | Ya | API key 9router / provider LLM gratis |
-| `LLM_MODEL` | Ya | Model utama (contoh: `gemini/gemini-3.5-flash-lite`) |
-| `LLM_BACKUP_MODEL` | Opsional | Model cadangan saat `429` atau lambat `>15s` (contoh: `gemini/gemini-3.7-flash`) |
+| `OPENAI_BASE_URL` / `LLM_BASE_URL` | Ya | Endpoint OpenAI-compatible Groq (`https://api.groq.com/openai/v1`) |
+| `OPENAI_API_KEY` / `LLM_API_KEY` | Ya | API key Groq Free (`gsk_...`) |
+| `LLM_MODEL` | Ya | Model utama (contoh: `qwen/qwen3.8-27b`) |
+| `LLM_BACKUP_MODEL` | Opsional | Model cadangan saat `429` atau lambat `>15s` (contoh: `openai/gpt-oss-120b`) |
 | `LLM_BACKUP_BASE_URL` / `LLM_BACKUP_API_KEY` | Opsional | Endpoint & API key provider cadangan terpisah di cloud (mis. Groq/OpenRouter) |
 | `LLM_TIMEOUT_SEC` | Opsional | Batas tunggu per request sebelum fallback (default: `15`) |
 | `GITHUB_TOKEN` | Opsional | GitHub Personal Access Token gratis (meningkatkan limit ke 5.000 req/jam) |
@@ -168,7 +168,7 @@ pytest -v tests/test_ai_modules.py
 ## Alur Penggunaan
 
 1. Buka Dashboard HRD **LUMA** (langsung masuk tanpa login), unggah beberapa file CV PDF/TXT — atau klik **"Coba Demo Cepat"** untuk memuat 15 CV sintetis secara instan — lalu ketik kriteria lowongan dan jumlah kandidat (**Top N**).
-2. Jalankan agen dan pantau **Live Agent Trace** saat LUMA mengekstrak CV, menyaring *prompt-injection*, mengevaluasi rubrik via 9router, dan memverifikasi GitHub/LinkedIn.
+2. Jalankan agen dan pantau **Live Agent Trace** saat LUMA mengekstrak CV, menyaring *prompt-injection*, mengevaluasi rubrik via Groq Free API, dan memverifikasi GitHub/LinkedIn.
 3. Di tab **Approval Gate**, tinjau skor, alasan AI, badge verifikasi, serta catatan risiko kandidat.
 4. Pilih kandidat yang lolos, **atur tanggal & jam wawancara**, lalu klik **"Konfirmasi Undangan Wawancara"** untuk mengunci jadwal (anti-bentrok), menerbitkan link **Google Meet unik**, mengirim **email undangan resmi** via Brevo, dan mencatatnya di **Audit Log**.
 
@@ -187,7 +187,7 @@ pytest -v tests/test_ai_modules.py
 
 | Peran | Tanggung Jawab Utama |
 | :--- | :--- |
-| **Anggota 1** | AI Agent, 9router Auto-Fallback, CV Parser, Prompt Guard & Verifier Tools |
+| **Anggota 1** | AI Agent, LLM Auto-Fallback (Groq), CV Parser, Prompt Guard & Verifier Tools |
 | **Anggota 2** | Backend FastAPI, Database (SQLite/Supabase), Google Meet REST API & Brevo Mailer |
 | **Anggota 3** | Frontend Dashboard HRD (Next.js + Tailwind CSS) & Deployment Vercel |
 | **Anggota 4** | QA Pengujian, Dataset 15 CV Sintetis, Proposal Teknis, Poster & Administrasi Lomba |

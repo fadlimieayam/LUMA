@@ -73,7 +73,7 @@ export const PIPELINE_TEMPLATE_STEPS: Omit<AgentTraceStep, "timestamp" | "status
     id: "step-02",
     stepNumber: "02",
     stepName: "AI Baca Kriteria dan Skoring Rubrik (0-100)",
-    toolName: "llm_client.py via 9router (auto-fallback 429)",
+    toolName: "llm_client.py via Groq Free API (auto-fallback 429)",
     detail:
       "Menghitung kecocokan kriteria lowongan dan rubrik penilaian beserta ringkasan alasan tertulis per kandidat.",
   },

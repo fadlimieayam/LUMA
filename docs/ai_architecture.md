@@ -1,6 +1,6 @@
 # Ringkasan Arsitektur AI LUMA (Bahan Proposal Teknis — Bab 3 & 4)
 
-Dokumen ini merangkum arsitektur agen AI, alur *tool calling*, mekanisme gateway **9router**, keamanan anti *prompt-injection*, serta batas *Human-in-the-Loop (HITL)* yang dikembangkan oleh **Anggota 1 (AI Agent & 9router Engineer)**.
+Dokumen ini merangkum arsitektur agen AI, alur *tool calling*, mekanisme **Groq Free API + Auto-Fallback**, keamanan anti *prompt-injection*, serta batas *Human-in-the-Loop (HITL)* yang dikembangkan oleh **Anggota 1 (AI Agent Engineer)**.
 
 ---
 
@@ -11,8 +11,8 @@ flowchart LR
     A["Input CV (PDF/TXT)<br/>Upload / Demo Seed 15 CV"] --> B["cv_parser.py<br/>PyMuPDF + Edge-Case Guard"]
     B --> C["prompt_guard.py<br/>Sanitasi & Deteksi Injection"]
     C --> D["Verifier Tools<br/>github_checker.py & linkedin_checker.py"]
-    D --> E["cv_evaluator.py<br/>Rubric Scoring 0–100 via 9router"]
-    E --> F["9router Gateway<br/>Primary -> Fallback (429 / Timeout)"]
+    D --> E["cv_evaluator.py<br/>Rubric Scoring 0–100 via Groq API"]
+    E --> F["LLM Auto-Fallback Client<br/>Primary -> Backup (429 / Timeout >15s)"]
     F --> G["agent_orchestrator.py<br/>Ranking + Structured Trace Log"]
     G --> H["STOP: PENDING_APPROVAL<br/>Human-in-the-Loop (Approval Gate)"]
     H -->|HRD Klik Konfirmasi| I["Eksekusi Nyata<br/>Google Meet + Email Brevo + Audit Log"]
@@ -20,12 +20,12 @@ flowchart LR
 
 ---
 
-## 2. Cara Kerja 9router & Auto-Fallback (Anti Error 429)
+## 2. Cara Kerja Groq Free API & Auto-Fallback (Anti Error 429)
 
-- Backend FastAPI terhubung ke **9router** (`OPENAI_BASE_URL`, standar OpenAI SDK) melalui modul `backend/app/services/llm_client.py`.
+- Backend FastAPI terhubung langsung ke **Groq OpenAI-compatible API** (`https://api.groq.com/openai/v1`) melalui modul `backend/app/services/llm_client.py`.
 - Pengaturan `max_retries=0` pada SDK dipakai agar strategi **retry backoff** dan **fallback model** dikontrol penuh oleh LUMA:
-  1. **Model Utama (`LLM_MODEL`)**: `gemini/gemini-3.5-flash-lite` — cepat dan hemat untuk evaluasi JSON rubrik.
-  2. **Model Cadangan (`LLM_BACKUP_MODEL`)**: `gemini/gemini-3.7-flash` (atau model gratis lain di 9router seperti Groq/OpenRouter).
+  1. **Model Utama (`LLM_MODEL`)**: `qwen/qwen3.8-27b` — sangat cepat (~0,2 detik) dan akurat untuk evaluasi JSON rubrik.
+  2. **Model Cadangan (`LLM_BACKUP_MODEL`)**: `openai/gpt-oss-120b` (atau penyedia cadangan lain melalui `LLM_BACKUP_BASE_URL`).
 - Jika model utama mengalami `RateLimitError` (HTTP 429), `APITimeoutError` (> 15 detik), `APIConnectionError`, atau `InternalServerError`, sistem otomatis menunggu singkat (pada mode async) lalu beralih ke model cadangan tanpa menggagalkan keseluruhan proses rekrutmen.
 
 ---

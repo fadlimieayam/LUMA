@@ -243,7 +243,7 @@ export default function LandingPage() {
                   TAHAP 02
                 </p>
                 <h3 className="font-heading mt-2 text-xl font-bold tracking-tight text-[#232C4A] sm:text-2xl">
-                  Proses Otonomi Agen AI (9router)
+                  Proses Otonomi Agen AI (Groq Free API)
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#4F566F]">
                   Agen mengekstrak teks CV dengan PyMuPDF dan sanitasi anti

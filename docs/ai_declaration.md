@@ -1,18 +1,17 @@
 # Daftar Deklarasi Model AI & Alat Bantu AI (Bahan Surat Pernyataan Orisinalitas)
 
-> Dokumen ini disiapkan oleh **Anggota 1 (AI Agent & 9router Engineer)** untuk memenuhi aturan wajib deklarasi penggunaan AI pada **Guidebook Tech League 2026 (GDGoC IPB) halaman 20** (tidak mendeklarasikan penggunaan AI berakibat diskualifikasi).  
+> Dokumen ini disiapkan oleh **Anggota 1 (AI Agent Engineer)** untuk memenuhi aturan wajib deklarasi penggunaan AI pada **Guidebook Tech League 2026 (GDGoC IPB) halaman 20** (tidak mendeklarasikan penggunaan AI berakibat diskualifikasi).  
 > Harap diverifikasi kembali bersama seluruh anggota tim (Anggota 2, 3, & 4) sebelum disalin ke template resmi **Surat Pernyataan Orisinalitas** (`ipb.link/orisinalitas-tech-league`).
 
 ---
 
-## 1. Model AI & Gateway yang Berjalan di Dalam Aplikasi (Runtime)
+## 1. Model AI & API yang Berjalan di Dalam Aplikasi (Runtime)
 
 | Komponen / Model | Penyedia / Platform | Peran di Dalam Aplikasi LUMA | Status Biaya |
 | :--- | :--- | :--- | :--- |
-| **9router** (OpenAI-compatible API Gateway) | 9router (lokal / sidecar cloud) | Merutekan permintaan LLM dari backend FastAPI dan menangani auto-fallback jika terjadi limit (`HTTP 429`) atau latensi tinggi (`>15s`). | Gratis / Open-source |
-| **Gemini 3.5 Flash Lite** (`gemini/gemini-3.5-flash-lite`) | Google AI Studio / Gemini API | Model utama untuk mengubah kriteria bebas HRD menjadi evaluasi rubrik skor (0–100), ringkasan kandidat, kelebihan/kekurangan, dan catatan risiko dalam format JSON. | Tier Gratis |
-| **Gemini 3.7 Flash** (`gemini/gemini-3.7-flash`) | Google AI Studio / Gemini API | Model cadangan (*backup*) apabila model utama mengalami *rate-limit* (`429`) atau *timeout* (`>15 detik`). | Tier Gratis |
-| **Groq / OpenRouter `:free`** *(opsional via env var `LLM_BACKUP_BASE_URL`)* | Groq / OpenRouter | Penyedia cadangan lintas-provider di lingkungan cloud (Render) bila penyedia utama sedang lambat atau mencapai batas kuota. | Tier Gratis |
+| **Qwen 3.8 27B** (`qwen/qwen3.8-27b`) | Groq Cloud API (`api.groq.com/openai/v1`) | Model utama untuk mengubah kriteria bebas HRD menjadi evaluasi rubrik skor (0–100), ringkasan kandidat, kelebihan/kekurangan, dan catatan risiko dalam format JSON. | Tier Gratis |
+| **GPT-OSS 120B** (`openai/gpt-oss-120b`) | Groq Cloud API (`api.groq.com/openai/v1`) | Model cadangan (*backup*) yang aktif otomatis lewat `llm_client.py` apabila model utama mengalami *rate-limit* (`HTTP 429`) atau *timeout* (`>15 detik`). | Tier Gratis |
+| **Provider Cadangan Lintas-Cloud** *(opsional via `LLM_BACKUP_BASE_URL`)* | OpenRouter `:free` / Gemini API | Penyedia cadangan opsional lintas-cloud apabila penyedia utama sedang lambat atau mencapai batas kuota harian. | Tier Gratis |
 
 ---
 

@@ -130,7 +130,7 @@ Mengisi 1 lowongan contoh dan 15 CV sintetis (100% fiktif, termasuk 1 CV jebakan
 ## 5. AI Agent (Evaluasi, Ranking & Shortlist)
 
 ### `POST /api/agent/run/{job_id}`
-Menjalankan evaluasi batch AI (*Rubric Scoring* via `9router` + verifikasi GitHub) untuk seluruh kandidat pada `job_id`, menyusun Top 5, dan **berhenti di status `PENDING_APPROVAL`** (*Human-in-the-Loop Gate*).
+Menjalankan evaluasi batch AI (*Rubric Scoring* via `Groq Free API` + verifikasi GitHub) untuk seluruh kandidat pada `job_id`, menyusun Top 5, dan **berhenti di status `PENDING_APPROVAL`** (*Human-in-the-Loop Gate*).
 - **Response `200 OK`:**
 ```json
 {
