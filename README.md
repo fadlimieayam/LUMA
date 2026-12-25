@@ -33,7 +33,8 @@
 
 | Sumber Daya | Tautan |
 | :--- | :--- |
-| **Live Deployment (Tanpa Login)** | `[Isi URL Vercel/Live App sebelum submit]` |
+| **Live Deployment Frontend (Tanpa Login)** | `[Isi URL Vercel Frontend sebelum submit]` |
+| **Live Backend API & Swagger UI** | [`https://luma-backend-ten.vercel.app/docs`](https://luma-backend-ten.vercel.app/docs) |
 | **Video Demonstrasi (1-Take, 90 dtk – 3 mnt)** | `[Isi URL YouTube Unlisted sebelum submit]` |
 | **Diagram Workflow (FigJam)** | [Workflow Agen Rekrutmen UMKM — Otonomi & HITL](https://www.figma.com/board/WuZTrgNxILrIXDGLQPOx05) |
 | **Dokumentasi API Backend** | [`docs/api.md`](docs/api.md) |
@@ -79,7 +80,7 @@ Detail lengkap mekanisme *auto-fallback*, sanitasi *prompt-injection*, dan efisi
 | **Backend** | Python 3.11+, FastAPI, SQLAlchemy, Pydantic | REST API, CV Parser (`PyMuPDF`), Schedule Lock Service, Approval Executor |
 | **AI & LLM API** | **Groq Free API** (OpenAI-compatible SDK) | Model utama `qwen/qwen3.8-27b` + auto-fallback `openai/gpt-oss-120b` (`429` & timeout `>15s`) |
 | **External APIs (Gratis)** | GitHub REST API, Google Meet REST API, Brevo Free API | Verifikasi portofolio, generate link Meet unik (`POST /v2/spaces`), kirim email undangan (300/hari) |
-| **Database & Hosting** | SQLite (lokal) / Supabase PostgreSQL, Vercel, Render | Penyimpanan lowongan, evaluasi, jadwal wawancara, audit log & hosting gratis |
+| **Database & Hosting** | SQLite (lokal) / Supabase PostgreSQL (`NullPool`), Vercel | Penyimpanan lowongan, evaluasi, jadwal wawancara, audit log & hosting gratis |
 
 ### Struktur Proyek
 
@@ -91,11 +92,13 @@ LUMA/
 │   │   ├── routers/         # Endpoint FastAPI (jobs, candidates, agent, approvals, audit, demo)
 │   │   ├── schemas/         # Kontrak request/response Pydantic
 │   │   └── services/        # llm_client, cv_parser, prompt_guard, github/linkedin, meet, mailer
-│   ├── sample_cvs/          # Dataset CV sintetis pengujian
-│   └── tests/               # Unit test modul AI (pytest)
-├── frontend/                # Aplikasi Next.js + Tailwind CSS (Dashboard HRD)
-├── docs/                    # Dokumentasi API, Arsitektur AI, Deklarasi AI, & aset logo
-└── render.yaml              # Konfigurasi deployment backend ke Render
+│   ├── api/             # Entry point ASGI untuk deployment Vercel
+│   ├── vercel.json      # Konfigurasi deployment backend FastAPI ke Vercel
+│   ├── sample_cvs/      # Dataset CV sintetis pengujian
+│   └── tests/           # Unit test modul AI (pytest)
+├── frontend/            # Aplikasi Next.js + Tailwind CSS (Dashboard HRD)
+├── docs/                # Dokumentasi API, Arsitektur AI, Deklarasi AI, & aset logo
+└── render.yaml          # Blueprint opsional deployment backend ke Render
 ```
 
 ---
@@ -110,7 +113,7 @@ LUMA/
 
 ### Konfigurasi `.env`
 
-Salin `.env.example` menjadi `.env` di root proyek lalu isi variabel berikut:
+Buat file `.env` di root proyek lalu isi variabel berikut:
 
 | Variabel | Wajib | Deskripsi |
 | :--- | :---: | :--- |
@@ -126,7 +129,7 @@ Salin `.env.example` menjadi `.env` di root proyek lalu isi variabel berikut:
 | `BREVO_API_KEY` | Ya | API key Brevo Free untuk pengiriman email undangan wawancara |
 | `SENDER_EMAIL` / `SENDER_NAME` | Ya | Identitas email pengirim terverifikasi di Brevo |
 | `DATABASE_URL` | Ya | Connection string SQLite (`sqlite:///./app.db`) atau Supabase PostgreSQL |
-| `NEXT_PUBLIC_API_URL` | Ya | URL Backend FastAPI yang diakses oleh Frontend Next.js |
+| `NEXT_PUBLIC_API_BASE_URL` | Ya | URL Backend FastAPI yang diakses oleh Frontend Next.js (default: `https://luma-backend-ten.vercel.app`) |
 
 ---
 
@@ -136,7 +139,7 @@ Salin `.env.example` menjadi `.env` di root proyek lalu isi variabel berikut:
 ```bash
 git clone https://github.com/fadlimieayam/LUMA.git
 cd LUMA
-cp .env.example .env
+# Buat file .env sesuai tabel Konfigurasi .env di atas
 ```
 
 ### 2. Jalankan Backend (FastAPI)
