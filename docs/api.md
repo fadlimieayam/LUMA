@@ -3,8 +3,9 @@
 Dokumentasi lengkap REST API Backend **LUMA — Agen Asisten Rekrutmen & Penjadwalan Wawancara** yang selaras dengan implementasi terbaru di Swagger UI (`/docs`).
 
 - **Base URL Lokal:** `http://localhost:8000`
-- **Swagger UI Interaktif:** `http://localhost:8000/docs`
-- **Total Endpoint:** 17 endpoint (8 grup)
+- **Base URL Produksi (Live):** `https://luma-backend-ten.vercel.app`
+- **Swagger UI Interaktif:** `https://luma-backend-ten.vercel.app/docs` (lokal: `http://localhost:8000/docs`)
+- **Total Endpoint (Feature Freeze):** 20 endpoint (8 grup)
 
 ---
 
@@ -12,13 +13,16 @@ Dokumentasi lengkap REST API Backend **LUMA — Agen Asisten Rekrutmen & Penjadw
 
 | Grup | Method | Path | Deskripsi Singkat |
 | :--- | :--- | :--- | :--- |
-| Health | `GET` | `/health` | Cek status kesehatan server backend |
+| Health | `GET` | `/` | Info status siap server & tautan dokumentasi |
+| Health | `GET` | `/health` | Cek status kesehatan server backend & jenis DB |
+| Health | `GET` | `/api/health/external` | Cek koneksi live ke Supabase, GitHub, Google OAuth, Brevo |
 | Jobs | `POST` | `/api/jobs` | Buat lowongan baru beserta kriteria bebas HRD |
 | Jobs | `GET` | `/api/jobs` | Ambil semua daftar lowongan |
 | Jobs | `GET` | `/api/jobs/{job_id}` | Ambil detail satu lowongan |
 | Candidates | `POST` | `/api/candidates/upload` | Multi-upload CV (`.pdf`/`.txt`) & ekstrak metadata awal |
 | Candidates | `GET` | `/api/jobs/{job_id}/candidates` | Ambil daftar kandidat pada suatu lowongan |
 | Demo | `POST` | `/api/demo/seed` | Isi 1 lowongan contoh + 15 CV sintetis instan |
+| Demo | `POST` | `/api/demo/reset` | Bersihkan data demo secara aman (opsional `?reseed=true`) |
 | AI Agent | `POST` | `/api/agent/run/{job_id}` | Jalankan evaluasi batch AI & berhenti di `PENDING_APPROVAL` |
 | AI Agent | `POST` | `/api/candidates/{candidate_id}/evaluate` | Evaluasi AI satu kandidat (PyMuPDF + GitHub + LinkedIn + LLM) |
 | AI Agent | `GET` | `/api/jobs/{job_id}/ranking` | Hitung & ambil peringkat seluruh kandidat terevaluasi |
