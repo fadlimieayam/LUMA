@@ -33,6 +33,17 @@ app.include_router(approvals.router)
 app.include_router(audit.router)
 
 
+@app.get("/")
+def root():
+    return {
+        "service": "luma-backend",
+        "status": "ready",
+        "db": "sqlite" if IS_SQLITE else "postgresql",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
 @app.get("/health")
 def health_check():
     return {"status": "ok", "service": "luma-backend", "db": "sqlite" if IS_SQLITE else "postgresql"}

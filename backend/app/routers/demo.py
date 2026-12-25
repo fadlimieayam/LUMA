@@ -1,9 +1,12 @@
-from fastapi import APIRouter, Depends
+from typing import Optional
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.models import AuditLog, Candidate, Job
+from app.models import AuditLog, Candidate, Evaluation, Interview, Job
 
 router = APIRouter(prefix="/api/demo", tags=["Demo"])
+
+DEMO_JOB_TITLE = "Backend Developer (UMKM Tech)"
 
 SYNTHETIC_CANDIDATES = [
     ("Raka Pratama (Fiktif)", "raka.pratama@example.com", "https://github.com/octocat", "https://linkedin.com/in/raka-pratama", "Python, FastAPI, PostgreSQL, Docker, REST API. Pengalaman 2 tahun membangun backend e-commerce UMKM."),
@@ -28,7 +31,7 @@ SYNTHETIC_CANDIDATES = [
 def seed_demo_data(db: Session = Depends(get_db)):
     """Mengisi 1 lowongan contoh + 15 CV sintetis instan untuk fitur Coba Demo Cepat."""
     job = Job(
-        title="Backend Developer (UMKM Tech)",
+        title=DEMO_JOB_TITLE,
         description="Membangun REST API aplikasi kasir & rekrutmen berbasis FastAPI.",
         criteria_text="Menguasai Python, FastAPI, SQL (SQLite/PostgreSQL), dan Git. Nilai tambah jika memiliki portofolio GitHub aktif.",
         interview_duration_minutes=30,
@@ -62,4 +65,59 @@ def seed_demo_data(db: Session = Depends(get_db)):
         "job_id": job.id,
         "seeded_candidates": len(SYNTHETIC_CANDIDATES),
         "message": "Berhasil mengisi 1 lowongan dan 15 CV sintetis.",
+    }
+
+
+@router.post("/reset")
+def reset_demo_data(
+    reseed: bool = Query(
+        default=False,
+        description="Jika true, langsung isi ulang 1 lowongan demo + 15 CV sintetis setelah reset.",
+    ),
+    db: Session = Depends(get_db),
+):
+    """
+    Menghapus hanya data uji coba demo (lowongan demo, kandidat, evaluasi, jadwal, dan log demo)
+    secara aman tanpa merusak struktur database atau lowongan custom non-demo.
+    """
+    demo_job_ids = [
+        row[0] for row in db.query(Job.id).filter(Job.title == DEMO_JOB_TITLE).all()
+    ]
+
+    deleted_logs = 0
+    if demo_job_ids:
+        deleted_logs = (
+            db.query(AuditLog)
+            .filter(AuditLog.job_id.in_(demo_job_ids))
+            .delete(synchronize_session=False)
+        )
+        db.query(Interview).filter(Interview.job_id.in_(demo_job_ids)).delete(
+            synchronize_session=False
+        )
+        db.query(Evaluation).filter(Evaluation.job_id.in_(demo_job_ids)).delete(
+            synchronize_session=False
+        )
+        db.query(Candidate).filter(Candidate.job_id.in_(demo_job_ids)).delete(
+            synchronize_session=False
+        )
+        db.query(Job).filter(Job.id.in_(demo_job_ids)).delete(
+            synchronize_session=False
+        )
+
+    db.commit()
+
+    reseeded_job_id: Optional[int] = None
+    if reseed:
+        seed_res = seed_demo_data(db=db)
+        reseeded_job_id = seed_res["job_id"]
+
+    return {
+        "status": "reset",
+        "deleted_demo_jobs": len(demo_job_ids),
+        "deleted_audit_logs": deleted_logs,
+        "reseeded_job_id": reseeded_job_id,
+        "message": (
+            f"Data demo berhasil direset ({len(demo_job_ids)} lowongan demo dibersihkan)"
+            + (f" dan diisi ulang (job_id={reseeded_job_id})." if reseeded_job_id else ".")
+        ),
     }
