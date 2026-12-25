@@ -13,18 +13,30 @@ router = APIRouter(prefix="/api/agent", tags=["AI Agent"])
 
 
 def _extract_json_from_llm(raw_text: str) -> Dict[str, Any]:
-    """Ambil objek JSON dari output LLM secara aman."""
+    """Ambil dan perbaiki objek JSON dari output LLM secara aman."""
     cleaned = raw_text.strip()
+    # Hapus blok <think>...</think> bila model menyertakan penalaran internal
+    cleaned = re.sub(r"<think>.*?</think>", "", cleaned, flags=re.DOTALL | re.IGNORECASE).strip()
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
         cleaned = re.sub(r"\s*```$", "", cleaned)
-    try:
-        return json.loads(cleaned)
-    except json.JSONDecodeError:
-        match = re.search(r"\{.*\}", cleaned, re.DOTALL)
-        if match:
-            return json.loads(match.group(0))
-        raise
+
+    candidates = [cleaned]
+    match = re.search(r"\{.*\}", cleaned, re.DOTALL)
+    if match:
+        candidates.append(match.group(0))
+
+    last_err: Exception | None = None
+    for text in candidates:
+        for variant in (
+            text,
+            re.sub(r",\s*([}\]])", r"\1", text),  # hapus trailing comma
+        ):
+            try:
+                return json.loads(variant)
+            except json.JSONDecodeError as err:
+                last_err = err
+    raise last_err or json.JSONDecodeError("JSON tidak valid", cleaned, 0)
 
 
 def _extract_github_username(github_url: Optional[str]) -> Optional[str]:

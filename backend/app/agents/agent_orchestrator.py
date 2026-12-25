@@ -219,18 +219,25 @@ def parse_evaluation_result(result: Any) -> dict[str, Any]:
         return result
 
     text = str(result).strip()
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE).strip()
 
     # Menghapus Markdown code fence jika ada
     text = re.sub(r"^```(?:json)?\s*", "", text)
     text = re.sub(r"\s*```$", "", text)
 
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        match = re.search(r"\{.*\}", text, re.DOTALL)
-        if match:
-            return json.loads(match.group(0))
-        raise
+    candidates = [text]
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    if match:
+        candidates.append(match.group(0))
+
+    last_err: Exception | None = None
+    for cand in candidates:
+        for variant in (cand, re.sub(r",\s*([}\]])", r"\1", cand)):
+            try:
+                return json.loads(variant)
+            except json.JSONDecodeError as err:
+                last_err = err
+    raise last_err or json.JSONDecodeError("JSON tidak valid", text, 0)
 
 
 def run_candidate_pipeline(
