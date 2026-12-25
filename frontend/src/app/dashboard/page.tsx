@@ -717,7 +717,7 @@ export default function DashboardPage() {
           connectionMode={connectionMode}
         />
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
           {backendError && (
             <div
               role="alert"
@@ -765,46 +765,6 @@ export default function DashboardPage() {
               </button>
             </div>
           )}
-
-          {/* Mobile Tab Switcher (2x2 on narrow phones, 4-col on sm+) */}
-          <div
-            role="tablist"
-            aria-label="Pilihan tahap alur rekrutmen"
-            className="mb-5 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:hidden"
-          >
-            {(
-              [
-                { id: "jobs-upload", label: "Lowongan" },
-                { id: "agent-trace", label: "Trace AI" },
-                { id: "approval-gate", label: "Approval" },
-                { id: "history-audit", label: "Riwayat" },
-              ] as const
-            ).map((tab) => {
-              const isSelected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md px-2 py-2 text-center text-xs font-semibold transition-colors ${
-                    isSelected
-                      ? "bg-[#232C4A] text-white"
-                      : "border border-[#E6DEC8] bg-white text-[#232C4A] hover:bg-[#FCF8EE]"
-                  }`}
-                  onClick={() => setActiveTab(tab.id)}
-                >
-                  <TabIcon
-                    tab={tab.id}
-                    className={`h-4 w-4 shrink-0 ${
-                      isSelected ? "text-[#F3D69C]" : "text-[#8C5800]"
-                    }`}
-                  />
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
 
           {activeTab === "jobs-upload" && (
             <JobsUploadTab
@@ -863,6 +823,73 @@ export default function DashboardPage() {
             />
           )}
         </main>
+
+        {/* Fixed Mobile Bottom Navigation Bar */}
+        <nav
+          aria-label="Navigasi bawah mobile"
+          suppressHydrationWarning
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E6DEC8] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_rgba(35,44,74,0.06)] backdrop-blur-xs lg:hidden"
+        >
+          <div
+            role="tablist"
+            aria-label="Pilihan tahap alur rekrutmen"
+            className="mx-auto grid max-w-lg grid-cols-4 px-2 pt-1.5 pb-1.5"
+          >
+            {(
+              [
+                { id: "jobs-upload", label: "Lowongan" },
+                { id: "agent-trace", label: "Trace AI" },
+                { id: "approval-gate", label: "Approval" },
+                { id: "history-audit", label: "Riwayat" },
+              ] as const
+            ).map((tab) => {
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center transition-colors ${
+                    isSelected
+                      ? "text-[#232C4A]"
+                      : "text-[#4F566F] hover:text-[#232C4A] active:bg-[#FCF8EE]"
+                  }`}
+                >
+                  <span className="relative inline-flex items-center justify-center">
+                    <TabIcon
+                      tab={tab.id}
+                      className={`h-5 w-5 shrink-0 transition-colors ${
+                        isSelected ? "text-[#8C5800]" : "text-[#4F566F]"
+                      }`}
+                    />
+                    {tab.id === "approval-gate" &&
+                      hasEvaluated &&
+                      candidates.length > 0 && (
+                        <span className="absolute -top-1.5 -right-2.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#232C4A] px-1 font-mono text-[10px] font-bold text-[#F3D69C]">
+                          {candidates.length}
+                        </span>
+                      )}
+                  </span>
+                  <span
+                    className={`truncate text-[11px] leading-none ${
+                      isSelected ? "font-bold text-[#232C4A]" : "font-medium"
+                    }`}
+                  >
+                    {tab.label}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 h-[2.5px] w-7 rounded-full transition-colors ${
+                      isSelected ? "bg-[#AE7003]" : "bg-transparent"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       </div>
     </div>
   );

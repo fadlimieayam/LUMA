@@ -13,7 +13,7 @@ interface HeaderProps {
   connectionMode: BackendConnectionMode;
 }
 
-const TAB_HEADINGS: Record<DashboardTab, { title: string; subtitle?: string }> = {
+const TAB_HEADINGS: Record<DashboardTab, { title: string }> = {
   "jobs-upload": {
     title: "Lowongan dan Upload CV",
   },
@@ -22,13 +22,9 @@ const TAB_HEADINGS: Record<DashboardTab, { title: string; subtitle?: string }> =
   },
   "approval-gate": {
     title: "Approval Gate",
-    subtitle:
-      "Pilih kandidat lolos atau klik Tolak, lalu atur tanggal dan jam wawancara sebelum undangan dikirim.",
   },
   "history-audit": {
     title: "Riwayat dan Audit Log",
-    subtitle:
-      "Rekaman keputusan HRD, tautan Google Meet aktif, dan jejak aktivitas agen AI.",
   },
 };
 
@@ -64,11 +60,6 @@ export function Header({
               />
               <span className="truncate">{current.title}</span>
             </h1>
-            {current.subtitle && (
-              <p className="hidden text-xs text-[#4F566F] sm:block">
-                {current.subtitle}
-              </p>
-            )}
           </div>
         </div>
 

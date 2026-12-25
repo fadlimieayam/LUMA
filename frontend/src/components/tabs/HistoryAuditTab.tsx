@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ApprovalHistoryRecord,
   AuditLogEntry,
@@ -28,6 +28,29 @@ export function HistoryAuditTab({
     "ALL" | "INVITED" | "REJECTED"
   >("ALL");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!sortOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        sortMenuRef.current &&
+        !sortMenuRef.current.contains(e.target as Node)
+      ) {
+        setSortOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSortOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [sortOpen]);
 
   const filteredHistory = useMemo(() => {
     const base =
@@ -78,23 +101,84 @@ export function HistoryAuditTab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Urutkan riwayat"
-            value={sortOrder}
-            onChange={(e) =>
-              setSortOrder(e.target.value as "newest" | "oldest")
-            }
-            className="min-h-[38px] rounded-md border border-[#C9BFA6] bg-white px-3 py-1.5 text-xs font-semibold text-[#232C4A]"
-          >
-            <option value="newest">Urutkan: Terbaru</option>
-            <option value="oldest">Urutkan: Terlama</option>
-          </select>
+          <div ref={sortMenuRef} className="relative">
+            <button
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={sortOpen}
+              aria-label="Urutkan riwayat"
+              onClick={() => setSortOpen((prev) => !prev)}
+              className="inline-flex h-[38px] items-center justify-between gap-2.5 rounded-md border border-[#C9BFA6] bg-white px-3.5 text-xs font-semibold text-[#232C4A] transition-colors hover:border-[#AE7003] hover:bg-[#FCF8EE]"
+            >
+              <span>
+                Urutkan: {sortOrder === "newest" ? "Terbaru" : "Terlama"}
+              </span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                className={`h-4 w-4 shrink-0 text-[#4F566F] transition-transform duration-150 ${
+                  sortOpen ? "rotate-180" : ""
+                }`}
+              >
+                <path
+                  d="M6 8l4 4 4-4"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+
+            {sortOpen && (
+              <div
+                role="listbox"
+                aria-label="Pilihan urutan riwayat"
+                className="absolute left-0 z-30 mt-1.5 w-44 rounded-lg border border-[#E6DEC8] bg-white p-1 shadow-lg sm:right-0 sm:left-auto"
+              >
+                {(
+                  [
+                    { value: "newest", label: "Urutkan: Terbaru" },
+                    { value: "oldest", label: "Urutkan: Terlama" },
+                  ] as const
+                ).map((opt) => {
+                  const active = sortOrder === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        setSortOrder(opt.value);
+                        setSortOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs transition-colors ${
+                        active
+                          ? "bg-[#FDF3D8] font-bold text-[#232C4A]"
+                          : "font-medium text-[#232C4A] hover:bg-[#FCF8EE]"
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[#AE7003]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
             disabled={loading}
             onClick={onRefresh}
-            className="inline-flex min-h-[38px] items-center justify-center rounded-md border border-[#C9BFA6] bg-[#FCF8EE] px-3.5 py-1.5 text-xs font-semibold text-[#232C4A] transition-colors hover:bg-[#F3D69C]/70 disabled:opacity-60"
+            className="inline-flex h-[38px] items-center justify-center rounded-md border border-[#C9BFA6] bg-[#FCF8EE] px-3.5 text-xs font-semibold text-[#232C4A] transition-colors hover:border-[#AE7003] hover:bg-[#F3D69C]/70 disabled:opacity-60"
           >
             {loading ? "Memuat..." : "Muat Ulang Data"}
           </button>
